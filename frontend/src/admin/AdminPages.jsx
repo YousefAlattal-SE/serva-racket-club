@@ -1,0 +1,320 @@
+import { useEffect, useMemo, useState } from 'react'
+import { Link } from 'react-router-dom'
+import api, { errorMessage } from '../api'
+import { useAdminLocale } from './AdminLocale'
+
+const TEXT = {
+  en: {
+    overview: 'Overview', overviewSub: 'A live snapshot of your club operations.', refresh: 'Refresh data', todayBookings: "Today's bookings", upcoming: 'Upcoming sessions', customers: 'Total customers', availableCourts: 'Courts available', revenueToday: 'Revenue today', revenueMonth: 'Revenue this month', unpaid: 'Awaiting payment', fromBookings: 'Bookings this month', of: 'of', courts: 'courts', recent: 'Recent bookings', viewAll: 'View all', clubHealth: 'Club at a glance', courtsReady: 'Courts currently available', courtCoverage: 'Court availability', dataNote: 'Metrics update from your live booking database.', booking: 'Booking', member: 'Customer', court: 'Court', session: 'Session', amount: 'Amount', status: 'Status', payment: 'Payment', actions: 'Actions', searchBookings: 'Search customer, email, court…', allBookings: 'All bookings', confirmed: 'Confirmed', cancelled: 'Cancelled', noShow: 'No show', unpaidFilter: 'Unpaid', paid: 'Paid', markPaid: 'Mark paid', undoPaid: 'Undo payment', cancel: 'Cancel', markNoShow: 'No show', cancelConfirm: 'Cancel this booking?', noShowConfirm: 'Mark this booking as no-show?', bookingUpdated: 'Booking updated.', paymentUpdated: 'Payment updated.', noBookings: 'No bookings match your filters.', loading: 'Loading data…', loadError: 'Unable to load this data.', retry: 'Try again', manageBookings: 'Manage bookings', manageCourts: 'Manage courts', managePricing: 'Manage pricing', manageCustomers: 'Browse customers', edit: 'Edit', enabled: 'Available', disabled: 'Unavailable', toggleUnavailable: 'Mark unavailable', toggleAvailable: 'Make available', courtStatusUpdated: 'Court availability updated.', noCourts: 'No courts found.', pricingTitle: 'Court pricing', pricingSub: 'Update peak and off-peak rates. Changes apply to new bookings immediately.', sport: 'Sport', offPeak: 'Off-peak · 8 AM–5 PM & 12 AM–2 AM', peak: 'Peak · 5 PM–12 AM', save: 'Save prices', saving: 'Saving…', pricesSaved: 'Prices saved. New bookings will use these rates.', price: 'JD / hour', customersTitle: 'Customers', customersSub: 'Member accounts and booking activity.', searchCustomers: 'Search name, email, phone…', name: 'Name', contact: 'Contact', bookings: 'Bookings', bookingValue: 'Booking value', joined: 'Joined', account: 'Account', active: 'Active', inactive: 'Inactive', noCustomers: 'No customers found.', error: 'Something went wrong.', openAdmin: 'Open admin', quickLinks: 'Quick actions', seasonNote: 'Use these shortcuts to manage your day.', bookingOps: 'Reservations and payment status', courtOps: 'Court status and availability', pricingOps: 'Peak and off-peak rates', memberOps: 'Customer list and booking history', hoursLabel: 'CLUB HOURS', hoursValue: 'Daily · 8:00 AM – 2:00 AM', nameShort: 'SERVA operations', allSports: 'All sports', paidOnly: 'Paid', statusSaved: 'Status updated.', unauthorized: 'This account does not have administrator access.', adminLogin: 'Administrator sign in', email: 'Email address', password: 'Password', signIn: 'Sign in to admin', signingIn: 'Signing in…', signInHelp: 'Use an account that has been assigned the admin role.', goHome: 'Back to website', loginFailed: 'Could not sign in. Check your credentials and try again.', adminOnly: 'Administrator access required', loginTitle: 'Your club. Under control.', loginSubtitle: 'Sign in to manage bookings, courts, pricing and members.', emptyValue: '—', createdAt: 'Created', paidAtClub: 'Pay at club', query: 'Search', all: 'All', courtDetails: 'Court details', updateFailed: 'Update failed. Please try again.', sport_padel: 'Padel', sport_tennis: 'Tennis', sport_pickleball: 'Pickleball', perHour: 'per hour', bookingsSubtitle: 'Review every reservation and record front-desk payments.', paidStatus: 'Payment recorded', unpaidStatus: 'Payment due', userUnavailable: 'Inactive account', countLabel: 'records', loadingOverview: 'Preparing your dashboard', noData: 'No data available yet.',
+  },
+  ar: {
+    overview: 'نظرة عامة', overviewSub: 'ملخص مباشر لعمليات النادي.', refresh: 'تحديث البيانات', todayBookings: 'حجوزات اليوم', upcoming: 'الجلسات القادمة', customers: 'إجمالي العملاء', availableCourts: 'الملاعب المتاحة', revenueToday: 'إيرادات اليوم', revenueMonth: 'إيرادات هذا الشهر', unpaid: 'بانتظار الدفع', fromBookings: 'حجوزات هذا الشهر', of: 'من', courts: 'ملاعب', recent: 'أحدث الحجوزات', viewAll: 'عرض الكل', clubHealth: 'ملخص النادي', courtsReady: 'الملاعب المتاحة حاليًا', courtCoverage: 'توفر الملاعب', dataNote: 'يتم تحديث المؤشرات من قاعدة بيانات الحجوزات.', booking: 'الحجز', member: 'العميل', court: 'الملعب', session: 'الجلسة', amount: 'المبلغ', status: 'الحالة', payment: 'الدفع', actions: 'الإجراءات', searchBookings: 'ابحث باسم العميل أو البريد أو الملعب…', allBookings: 'كل الحجوزات', confirmed: 'مؤكد', cancelled: 'ملغي', noShow: 'لم يحضر', unpaidFilter: 'غير مدفوع', paid: 'مدفوع', markPaid: 'تسجيل الدفع', undoPaid: 'إلغاء تسجيل الدفع', cancel: 'إلغاء', markNoShow: 'لم يحضر', cancelConfirm: 'هل تريد إلغاء هذا الحجز؟', noShowConfirm: 'هل تريد تسجيل عدم حضور العميل؟', bookingUpdated: 'تم تحديث الحجز.', paymentUpdated: 'تم تحديث الدفع.', noBookings: 'لا توجد حجوزات تطابق البحث.', loading: 'جارٍ تحميل البيانات…', loadError: 'تعذر تحميل البيانات.', retry: 'إعادة المحاولة', manageBookings: 'إدارة الحجوزات', manageCourts: 'إدارة الملاعب', managePricing: 'إدارة الأسعار', manageCustomers: 'عرض العملاء', edit: 'تعديل', enabled: 'متاح', disabled: 'غير متاح', toggleUnavailable: 'تحديد كغير متاح', toggleAvailable: 'إتاحة الملعب', courtStatusUpdated: 'تم تحديث توفر الملعب.', noCourts: 'لا توجد ملاعب.', pricingTitle: 'أسعار الملاعب', pricingSub: 'عدّل أسعار أوقات الذروة وخارج الذروة. تطبق التغييرات على الحجوزات الجديدة مباشرة.', sport: 'الرياضة', offPeak: 'خارج الذروة · 8 صباحًا–5 مساءً و12–2 صباحًا', peak: 'الذروة · 5 مساءً–12 صباحًا', save: 'حفظ الأسعار', saving: 'جارٍ الحفظ…', pricesSaved: 'تم حفظ الأسعار. ستستخدم الحجوزات الجديدة الأسعار المحدّثة.', price: 'دينار / ساعة', customersTitle: 'العملاء', customersSub: 'حسابات الأعضاء ونشاط الحجوزات.', searchCustomers: 'ابحث بالاسم أو البريد أو الهاتف…', name: 'الاسم', contact: 'بيانات التواصل', bookings: 'الحجوزات', bookingValue: 'قيمة الحجوزات', joined: 'تاريخ الانضمام', account: 'الحساب', active: 'نشط', inactive: 'غير نشط', noCustomers: 'لم يتم العثور على عملاء.', error: 'حدث خطأ.', openAdmin: 'فتح لوحة الإدارة', quickLinks: 'إجراءات سريعة', seasonNote: 'استخدم الاختصارات لإدارة يومك.', bookingOps: 'الحجوزات وحالة الدفع', courtOps: 'حالة الملاعب وتوفرها', pricingOps: 'أسعار الذروة وخارج الذروة', memberOps: 'قائمة العملاء وسجل الحجوزات', hoursLabel: 'ساعات النادي', hoursValue: 'يوميًا · 8:00 صباحًا – 2:00 صباحًا', nameShort: 'عمليات سيرفا', allSports: 'كل الرياضات', paidOnly: 'مدفوع', statusSaved: 'تم تحديث الحالة.', unauthorized: 'هذا الحساب لا يملك صلاحيات الإدارة.', adminLogin: 'دخول المسؤول', email: 'البريد الإلكتروني', password: 'كلمة المرور', signIn: 'الدخول إلى لوحة الإدارة', signingIn: 'جارٍ تسجيل الدخول…', signInHelp: 'استخدم حسابًا تم تعيين صلاحية المسؤول له.', goHome: 'العودة إلى الموقع', loginFailed: 'تعذر تسجيل الدخول. تحقق من بياناتك وحاول مجددًا.', adminOnly: 'يتطلب صلاحية مسؤول', loginTitle: 'ناديك. تحت سيطرتك.', loginSubtitle: 'سجّل الدخول لإدارة الحجوزات والملاعب والأسعار والأعضاء.', emptyValue: '—', createdAt: 'تاريخ الإنشاء', paidAtClub: 'الدفع في النادي', sport_padel: 'بادل', sport_tennis: 'تنس', sport_pickleball: 'بيكلبول', perHour: 'لكل ساعة', bookingsSubtitle: 'راجع الحجوزات وسجّل المدفوعات في مكتب الاستقبال.', paidStatus: 'تم تسجيل الدفع', unpaidStatus: 'الدفع مستحق', userUnavailable: 'حساب غير نشط', countLabel: 'سجلات', loadingOverview: 'جارٍ تجهيز لوحة الإدارة', noData: 'لا توجد بيانات بعد.',
+  },
+}
+
+function useCopy() {
+  const locale = useAdminLocale()
+  return { locale, t: TEXT[locale] || TEXT.en, ar: locale === 'ar' }
+}
+
+function Icon({ name, size = 18 }) {
+  const shapes = {
+    calendar: <><rect x="3" y="5" width="18" height="16" rx="2" /><path d="M16 3v4M8 3v4M3 10h18" /></>,
+    users: <><path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" /><circle cx="10" cy="7" r="4" /><path d="M20 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8" /></>,
+    court: <><rect x="3" y="3" width="18" height="18" rx="1" /><path d="M12 3v18M3 12h18" /></>,
+    coin: <><circle cx="12" cy="12" r="9" /><path d="M16 8.5c-.7-.8-1.7-1.2-3-1.2-1.5 0-2.6.8-2.6 2s1.1 1.8 2.8 2.2c1.8.4 2.8 1 2.8 2.3s-1.3 2.3-3.1 2.3c-1.4 0-2.7-.5-3.5-1.5M12.9 5.5v13" /></>,
+    chart: <><path d="M3 3v18h18" /><path d="m7 14 4-4 3 3 6-7" /></>,
+    check: <path d="m5 12 4 4L19 6" />,
+    search: <><circle cx="10.8" cy="10.8" r="6.8" /><path d="m16 16 4.5 4.5" /></>,
+    refresh: <><path d="M20 11a8 8 0 0 0-14.8-3L3 11" /><path d="M3 5v6h6M4 13a8 8 0 0 0 14.8 3L21 13" /><path d="M21 19v-6h-6" /></>,
+    arrow: <><path d="M5 12h14M13 6l6 6-6 6" /></>,
+    close: <path d="m6 6 12 12M18 6 6 18" />,
+    clock: <><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></>,
+    wallet: <><rect x="3" y="5" width="18" height="15" rx="2" /><path d="M3 9h18M16 15h2" /></>,
+  }
+  return <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{shapes[name] || shapes.chart}</svg>
+}
+
+function PageHeading({ eyebrow, title, description, action }) {
+  return <div className="admin-page-heading"><div><div className="admin-eyebrow">{eyebrow}</div><h1>{title}</h1>{description && <p>{description}</p>}</div>{action && <div className="admin-heading-action">{action}</div>}</div>
+}
+
+function Notice({ type = 'info', children, onClose }) {
+  if (!children) return null
+  return <div className={`admin-notice ${type}`} role="status"><span>{children}</span>{onClose && <button onClick={onClose} aria-label="Dismiss"><Icon name="close" size={15} /></button>}</div>
+}
+
+function StatePanel({ loading, error, retry, empty, children }) {
+  const { t } = useCopy()
+  if (loading) return <div className="admin-state-panel"><span className="admin-spinner" /><strong>{t.loading}</strong></div>
+  if (error) return <div className="admin-state-panel"><strong>{t.loadError}</strong><p>{error}</p><button className="admin-button secondary" onClick={retry}>{t.retry}</button></div>
+  if (empty) return <div className="admin-state-panel"><span className="admin-empty-icon"><Icon name="calendar" size={24} /></span><strong>{empty}</strong></div>
+  return children
+}
+
+function Badge({ children, tone = 'neutral' }) {
+  return <span className={`admin-badge ${tone}`}>{children}</span>
+}
+
+function statusTone(status) {
+  return status === 'confirmed' ? 'success' : status === 'cancelled' ? 'danger' : status === 'no_show' ? 'warning' : 'neutral'
+}
+function statusLabel(status, t) {
+  return status === 'confirmed' ? t.confirmed : status === 'cancelled' ? t.cancelled : status === 'no_show' ? t.noShow : status
+}
+function sportLabel(sport, t) { return t[`sport_${String(sport).toLowerCase()}`] || sport }
+function money(value, locale) {
+  const formatted = new Intl.NumberFormat(locale === 'ar' ? 'ar-JO' : 'en-GB', { minimumFractionDigits: 0, maximumFractionDigits: 2 }).format(Number(value || 0))
+  return `${formatted} JD`
+}
+function dateTime(value, locale) {
+  if (!value) return '—'
+  const date = new Date(value)
+  if (Number.isNaN(date.getTime())) return value
+  return new Intl.DateTimeFormat(locale === 'ar' ? 'ar-JO' : 'en-GB', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Amman' }).format(date)
+}
+function dateOnly(value, locale) {
+  if (!value) return '—'
+  const date = new Date(value)
+  if (Number.isNaN(date.getTime())) return value
+  return new Intl.DateTimeFormat(locale === 'ar' ? 'ar-JO' : 'en-GB', { day: '2-digit', month: 'short', year: 'numeric', timeZone: 'Asia/Amman' }).format(date)
+}
+
+export function AdminOverviewPage() {
+  const { t, locale, ar } = useCopy()
+  const [overview, setOverview] = useState(null)
+  const [bookings, setBookings] = useState([])
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState('')
+  const [reload, setReload] = useState(0)
+  const refresh = () => { setLoading(true); setReload((v) => v + 1) }
+
+  useEffect(() => {
+    let live = true
+    Promise.all([api.get('/admin/overview'), api.get('/admin/bookings')])
+      .then(([summary, rows]) => { if (live) { setOverview(summary.data); setBookings(rows.data); setError('') } })
+      .catch((err) => { if (live) setError(errorMessage(err)) })
+      .finally(() => { if (live) setLoading(false) })
+    return () => { live = false }
+  }, [reload])
+
+  const stats = overview ? [
+    { key: 'todayBookings', value: overview.bookingsToday, icon: 'calendar', tone: 'blue', hint: `${overview.bookingsThisMonth} ${t.fromBookings.toLowerCase()}` },
+    { key: 'upcoming', value: overview.upcomingBookings, icon: 'clock', tone: 'violet', hint: t.bookingsSubtitle },
+    { key: 'customers', value: overview.totalCustomers, icon: 'users', tone: 'cyan', hint: t.memberOps },
+    { key: 'availableCourts', value: `${overview.availableCourts}/${overview.totalCourts}`, icon: 'court', tone: 'green', hint: t.courtCoverage },
+    { key: 'revenueToday', value: money(overview.revenueToday, locale), icon: 'coin', tone: 'orange', hint: t.paidStatus },
+    { key: 'revenueMonth', value: money(overview.revenueThisMonth, locale), icon: 'chart', tone: 'blue', hint: `${overview.unpaidBookings} ${t.unpaid.toLowerCase()}` },
+  ] : []
+
+  return <>
+    <PageHeading eyebrow={ar ? 'مساحة الإدارة / 01' : 'ADMIN WORKSPACE / 01'} title={t.overview} description={t.overviewSub} action={<button className="admin-button secondary" onClick={refresh}><Icon name="refresh" size={15} />{t.refresh}</button>} />
+    <StatePanel loading={loading} error={error} retry={refresh}>
+      {overview && <>
+        <section className="admin-stats-grid">
+          {stats.map((stat) => <article className={`admin-stat-card tone-${stat.tone}`} key={stat.key}>
+            <div className="admin-stat-top"><span>{t[stat.key]}</span><i><Icon name={stat.icon} size={19} /></i></div>
+            <strong className="admin-stat-value">{stat.value}</strong><small>{stat.hint}</small>
+          </article>)}
+        </section>
+        <div className="admin-overview-grid">
+          <section className="admin-panel admin-recent-panel">
+            <div className="admin-panel-heading"><div><span className="admin-panel-kicker">{ar ? 'النشاط' : 'ACTIVITY'}</span><h2>{t.recent}</h2></div><Link to="/admin/bookings" className="admin-inline-link">{t.viewAll}<Icon name="arrow" size={15} /></Link></div>
+            <div className="admin-table-scroll"><table className="admin-table"><thead><tr><th>{t.member}</th><th>{t.court}</th><th>{t.session}</th><th>{t.amount}</th><th>{t.status}</th></tr></thead><tbody>
+              {bookings.slice(0, 6).map((booking) => <tr key={booking.id}><td><strong>{booking.customerName}</strong><small>{booking.email}</small></td><td><strong>{booking.courtName}</strong><small>{sportLabel(booking.sport, t)}</small></td><td>{dateTime(booking.startsAt, locale)}</td><td className="admin-money-cell">{money(booking.totalPrice, locale)}<small>{booking.paid ? t.paidStatus : t.unpaidStatus}</small></td><td><Badge tone={statusTone(booking.status)}>{statusLabel(booking.status, t)}</Badge></td></tr>)}
+              {!bookings.length && <tr><td colSpan="5" className="admin-table-empty">{t.noData}</td></tr>}
+            </tbody></table></div>
+          </section>
+          <section className="admin-panel admin-quick-panel">
+            <div className="admin-panel-heading"><div><span className="admin-panel-kicker">{ar ? 'اختصارات' : 'SHORTCUTS'}</span><h2>{t.quickLinks}</h2></div></div>
+            <div className="admin-quick-list">
+              <Link to="/admin/bookings"><i className="tone-blue"><Icon name="calendar" /></i><span><strong>{t.manageBookings}</strong><small>{t.bookingOps}</small></span><Icon name="arrow" size={17} /></Link>
+              <Link to="/admin/courts"><i className="tone-cyan"><Icon name="court" /></i><span><strong>{t.manageCourts}</strong><small>{t.courtOps}</small></span><Icon name="arrow" size={17} /></Link>
+              <Link to="/admin/pricing"><i className="tone-violet"><Icon name="coin" /></i><span><strong>{t.managePricing}</strong><small>{t.pricingOps}</small></span><Icon name="arrow" size={17} /></Link>
+              <Link to="/admin/customers"><i className="tone-green"><Icon name="users" /></i><span><strong>{t.manageCustomers}</strong><small>{t.memberOps}</small></span><Icon name="arrow" size={17} /></Link>
+            </div>
+            <div className="admin-hours-callout"><span>{t.hoursLabel}</span><strong>{t.hoursValue}</strong><small><i />{t.dataNote}</small></div>
+          </section>
+        </div>
+      </>}
+    </StatePanel>
+  </>
+}
+
+export function AdminBookingsPage() {
+  const { t, locale, ar } = useCopy()
+  const [bookings, setBookings] = useState([])
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState('')
+  const [search, setSearch] = useState('')
+  const [filter, setFilter] = useState('all')
+  const [notice, setNotice] = useState(null)
+  const [busyId, setBusyId] = useState(null)
+  const [reload, setReload] = useState(0)
+  const refresh = () => { setLoading(true); setReload((v) => v + 1) }
+
+  useEffect(() => {
+    let live = true
+    api.get('/admin/bookings').then(({ data }) => { if (live) { setBookings(data); setError('') } }).catch((err) => { if (live) setError(errorMessage(err)) }).finally(() => { if (live) setLoading(false) })
+    return () => { live = false }
+  }, [reload])
+
+  const filtered = useMemo(() => bookings.filter((b) => {
+    const q = search.trim().toLowerCase()
+    const matches = !q || [b.customerName, b.email, b.phone, b.courtName, b.sport, String(b.id)].some((x) => String(x || '').toLowerCase().includes(q))
+    const filterMatch = filter === 'all' || (filter === 'unpaid' ? !b.paid && b.status === 'confirmed' : b.status === filter)
+    return matches && filterMatch
+  }), [bookings, search, filter])
+
+  async function updateStatus(booking, status) {
+    if (status === 'cancelled' && !window.confirm(t.cancelConfirm)) return
+    if (status === 'no_show' && !window.confirm(t.noShowConfirm)) return
+    setBusyId(booking.id); setNotice(null)
+    try {
+      await api.patch(`/admin/bookings/${booking.id}/status`, { status })
+      setBookings((current) => current.map((row) => row.id === booking.id ? { ...row, status } : row))
+      setNotice({ type: 'success', text: t.bookingUpdated })
+    } catch (err) { setNotice({ type: 'error', text: errorMessage(err) || t.updateFailed }) }
+    finally { setBusyId(null) }
+  }
+  async function togglePayment(booking) {
+    setBusyId(booking.id); setNotice(null)
+    try {
+      await api.patch(`/admin/bookings/${booking.id}/payment`, { paid: !booking.paid, paymentMethod: 'cash' })
+      setBookings((current) => current.map((row) => row.id === booking.id ? { ...row, paid: !row.paid, paymentMethod: booking.paid ? null : 'cash' } : row))
+      setNotice({ type: 'success', text: t.paymentUpdated })
+    } catch (err) { setNotice({ type: 'error', text: errorMessage(err) || t.updateFailed }) }
+    finally { setBusyId(null) }
+  }
+  const filters = [{ key: 'all', label: t.allBookings }, { key: 'confirmed', label: t.confirmed }, { key: 'unpaid', label: t.unpaidFilter }, { key: 'cancelled', label: t.cancelled }, { key: 'no_show', label: t.noShow }]
+
+  return <>
+    <PageHeading eyebrow={ar ? 'مساحة الإدارة / 02' : 'ADMIN WORKSPACE / 02'} title={t.manageBookings} description={t.bookingsSubtitle} action={<span className="admin-count-chip">{filtered.length} {t.countLabel}</span>} />
+    <Notice type={notice?.type} onClose={() => setNotice(null)}>{notice?.text}</Notice>
+    <section className="admin-panel admin-list-panel">
+      <div className="admin-toolbar"><div className="admin-search"><Icon name="search" size={17} /><input value={search} onChange={(e) => setSearch(e.target.value)} placeholder={t.searchBookings} aria-label={t.searchBookings} /></div><button className="admin-button secondary" onClick={refresh}><Icon name="refresh" size={15} />{t.refresh}</button></div>
+      <div className="admin-filter-row">{filters.map((item) => <button key={item.key} className={filter === item.key ? 'active' : ''} onClick={() => setFilter(item.key)}>{item.label}</button>)}</div>
+      <StatePanel loading={loading} error={error} retry={refresh} empty={filtered.length === 0 ? t.noBookings : null}>
+        <div className="admin-table-scroll"><table className="admin-table admin-bookings-table"><thead><tr><th>{t.booking}</th><th>{t.member}</th><th>{t.court}</th><th>{t.session}</th><th>{t.amount}</th><th>{t.status}</th><th>{t.payment}</th><th>{t.actions}</th></tr></thead><tbody>
+          {filtered.map((booking) => <tr key={booking.id}>
+            <td><span className="admin-id">#{booking.id}</span><small>{dateOnly(booking.createdAt, locale)}</small></td>
+            <td><strong>{booking.customerName}</strong><small>{booking.email}</small>{booking.phone && <small>{booking.phone}</small>}</td>
+            <td><strong>{booking.courtName}</strong><small>{sportLabel(booking.sport, t)}</small></td>
+            <td><strong>{dateTime(booking.startsAt, locale)}</strong><small>{booking.hours} {ar ? 'ساعة' : booking.hours === 1 ? 'hour' : 'hours'}</small></td>
+            <td className="admin-money-cell"><strong>{money(booking.totalPrice, locale)}</strong></td>
+            <td><Badge tone={statusTone(booking.status)}>{statusLabel(booking.status, t)}</Badge></td>
+            <td><Badge tone={booking.paid ? 'success' : 'warning'}>{booking.paid ? t.paid : t.unpaidFilter}</Badge><button className="admin-table-action link" disabled={busyId === booking.id} onClick={() => togglePayment(booking)}>{booking.paid ? t.undoPaid : t.markPaid}</button></td>
+            <td><div className="admin-row-actions"><select aria-label={`${t.status} ${booking.id}`} value={booking.status} disabled={busyId === booking.id} onChange={(e) => updateStatus(booking, e.target.value)}><option value="confirmed">{t.confirmed}</option><option value="cancelled">{t.cancelled}</option><option value="no_show">{t.noShow}</option></select>{busyId === booking.id && <span className="admin-mini-spinner" />}</div></td>
+          </tr>)}
+        </tbody></table></div>
+      </StatePanel>
+    </section>
+  </>
+}
+
+export function AdminCourtsPage() {
+  const { t, ar } = useCopy()
+  const [courts, setCourts] = useState([])
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState('')
+  const [busyId, setBusyId] = useState(null)
+  const [notice, setNotice] = useState(null)
+  const [reload, setReload] = useState(0)
+  const refresh = () => { setLoading(true); setReload((v) => v + 1) }
+  useEffect(() => {
+    let live = true
+    api.get('/admin/courts').then(({ data }) => { if (live) { setCourts(data); setError('') } }).catch((err) => { if (live) setError(errorMessage(err)) }).finally(() => { if (live) setLoading(false) })
+    return () => { live = false }
+  }, [reload])
+  async function toggleCourt(court) {
+    setBusyId(court.id); setNotice(null)
+    try {
+      await api.patch(`/admin/courts/${court.id}/availability`, { available: !court.available })
+      setCourts((current) => current.map((row) => row.id === court.id ? { ...row, available: !row.available } : row))
+      setNotice({ type: 'success', text: t.courtStatusUpdated })
+    } catch (err) { setNotice({ type: 'error', text: errorMessage(err) || t.updateFailed }) }
+    finally { setBusyId(null) }
+  }
+  const groups = ['padel', 'tennis', 'pickleball']
+  return <>
+    <PageHeading eyebrow={ar ? 'مساحة الإدارة / 03' : 'ADMIN WORKSPACE / 03'} title={t.manageCourts} description={ar ? 'تحكّم في حالة الملاعب قبل أن يحجز العملاء.' : 'Control court availability before customers make a reservation.'} action={<span className="admin-count-chip">{courts.filter((c) => c.available).length} / {courts.length} {t.enabled}</span>} />
+    <Notice type={notice?.type} onClose={() => setNotice(null)}>{notice?.text}</Notice>
+    <StatePanel loading={loading} error={error} retry={refresh} empty={courts.length === 0 ? t.noCourts : null}>
+      <div className="admin-court-group-list">{groups.map((sport) => {
+        const items = courts.filter((court) => court.sport === sport)
+        if (!items.length) return null
+        return <section className="admin-court-group" key={sport}><div className="admin-court-group-heading"><div><span className={`admin-sport-icon sport-${sport}`}>{sport === 'padel' ? 'P' : sport === 'tennis' ? 'T' : 'PB'}</span><div><h2>{sportLabel(sport, t)}</h2><p>{items.length} {ar ? 'ملاعب' : items.length === 1 ? 'court' : 'courts'}</p></div></div><Badge tone={items.every((c) => c.available) ? 'success' : 'warning'}>{items.filter((c) => c.available).length} / {items.length} {t.enabled}</Badge></div>
+          <div className="admin-court-grid">{items.map((court) => <article className={`admin-court-card ${court.available ? '' : 'unavailable'}`} key={court.id}><div className="admin-court-card-top"><span className={`admin-sport-icon sport-${sport}`}>{sport === 'padel' ? 'P' : sport === 'tennis' ? 'T' : 'PB'}</span><Badge tone={court.available ? 'success' : 'danger'}>{court.available ? t.enabled : t.disabled}</Badge></div><h3>{court.name}</h3><p>{sportLabel(court.sport, t)} · {t.courtDetails}</p><div className="admin-court-card-bottom"><span><i className={court.available ? 'is-live' : ''} />{court.available ? (ar ? 'متاح للحجز' : 'Ready for bookings') : (ar ? 'موقوف مؤقتًا' : 'Temporarily unavailable')}</span><button className={`admin-button ${court.available ? 'secondary' : 'primary'}`} disabled={busyId === court.id} onClick={() => toggleCourt(court)}>{busyId === court.id ? '…' : court.available ? t.toggleUnavailable : t.toggleAvailable}</button></div></article>)}</div>
+        </section>
+      })}</div>
+    </StatePanel>
+  </>
+}
+
+export function AdminPricingPage() {
+  const { t, locale, ar } = useCopy()
+  const [rates, setRates] = useState([])
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState('')
+  const [saving, setSaving] = useState('')
+  const [notice, setNotice] = useState(null)
+  const [reload, setReload] = useState(0)
+  const refresh = () => { setLoading(true); setReload((v) => v + 1) }
+  useEffect(() => {
+    let live = true
+    api.get('/admin/pricing').then(({ data }) => { if (live) { setRates(data.map((row) => ({ ...row, peakPrice: String(row.peakPrice), offPeakPrice: String(row.offPeakPrice) }))); setError('') } }).catch((err) => { if (live) setError(errorMessage(err)) }).finally(() => { if (live) setLoading(false) })
+    return () => { live = false }
+  }, [reload])
+  function updateRate(sport, key, value) { setRates((current) => current.map((row) => row.sport === sport ? { ...row, [key]: value } : row)) }
+  async function saveRate(rate) {
+    const peakPrice = Number(rate.peakPrice); const offPeakPrice = Number(rate.offPeakPrice)
+    if (!Number.isFinite(peakPrice) || !Number.isFinite(offPeakPrice) || peakPrice < 0 || offPeakPrice < 0) { setNotice({ type: 'error', text: ar ? 'أدخل أسعارًا صحيحة.' : 'Enter valid non-negative prices.' }); return }
+    setSaving(rate.sport); setNotice(null)
+    try {
+      const { data } = await api.put(`/admin/pricing/${rate.sport}`, { peakPrice, offPeakPrice })
+      setRates((current) => current.map((row) => row.sport === rate.sport ? { ...row, peakPrice: String(data.peakPrice), offPeakPrice: String(data.offPeakPrice), updatedAt: data.updatedAt } : row))
+      setNotice({ type: 'success', text: t.pricesSaved })
+    } catch (err) { setNotice({ type: 'error', text: errorMessage(err) || t.updateFailed }) }
+    finally { setSaving('') }
+  }
+  return <>
+    <PageHeading eyebrow={ar ? 'مساحة الإدارة / 04' : 'ADMIN WORKSPACE / 04'} title={t.pricingTitle} description={t.pricingSub} action={<span className="admin-count-chip">JD · {t.perHour}</span>} />
+    <Notice type={notice?.type} onClose={() => setNotice(null)}>{notice?.text}</Notice>
+    <StatePanel loading={loading} error={error} retry={refresh} empty={rates.length === 0 ? t.noData : null}>
+      <div className="admin-pricing-grid">{rates.map((rate) => <article className="admin-pricing-card" key={rate.sport}>
+        <div className="admin-pricing-card-top"><span className={`admin-sport-icon sport-${rate.sport}`}>{rate.sport === 'padel' ? 'P' : rate.sport === 'tennis' ? 'T' : 'PB'}</span><Badge tone="neutral">{ar ? 'دينار أردني' : 'JORDANIAN DINAR'}</Badge></div>
+        <h2>{sportLabel(rate.sport, t)}</h2><p>{ar ? 'سعر الساعة لكل ملعب' : 'Hourly rate per court'}</p>
+        <div className="admin-price-fields"><label><span>{t.offPeak}</span><div><input type="number" min="0" step="0.5" value={rate.offPeakPrice} onChange={(e) => updateRate(rate.sport, 'offPeakPrice', e.target.value)} /><b>JD</b></div></label><label><span>{t.peak}</span><div><input type="number" min="0" step="0.5" value={rate.peakPrice} onChange={(e) => updateRate(rate.sport, 'peakPrice', e.target.value)} /><b>JD</b></div></label></div>
+        <div className="admin-pricing-card-footer"><span>{rate.updatedAt ? `${ar ? 'آخر تحديث' : 'Updated'} ${dateTime(rate.updatedAt, locale)}` : t.price}</span><button className="admin-button primary" disabled={saving === rate.sport} onClick={() => saveRate(rate)}>{saving === rate.sport ? t.saving : t.save}<Icon name="check" size={15} /></button></div>
+      </article>)}</div>
+      <div className="admin-info-callout"><span><Icon name="check" size={17} /></span><p>{ar ? 'سيتم حساب أسعار الحجوزات الجديدة باستخدام القيم المحفوظة. الحجوزات السابقة تحتفظ بالسعر الذي تم تأكيده وقت الحجز.' : 'New booking quotes use these saved rates. Existing reservations keep the price confirmed at booking time.'}</p></div>
+    </StatePanel>
+  </>
+}
+
+export function AdminCustomersPage() {
+  const { t, locale, ar } = useCopy()
+  const [customers, setCustomers] = useState([])
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState('')
+  const [search, setSearch] = useState('')
+  const [reload, setReload] = useState(0)
+  const refresh = () => { setLoading(true); setReload((v) => v + 1) }
+  useEffect(() => {
+    let live = true
+    api.get('/admin/customers').then(({ data }) => { if (live) { setCustomers(data); setError('') } }).catch((err) => { if (live) setError(errorMessage(err)) }).finally(() => { if (live) setLoading(false) })
+    return () => { live = false }
+  }, [reload])
+  const filtered = useMemo(() => customers.filter((c) => [c.fullName, c.email, c.phone, String(c.id)].some((x) => String(x || '').toLowerCase().includes(search.trim().toLowerCase()))), [customers, search])
+  return <>
+    <PageHeading eyebrow={ar ? 'مساحة الإدارة / 05' : 'ADMIN WORKSPACE / 05'} title={t.customersTitle} description={t.customersSub} action={<span className="admin-count-chip">{filtered.length} {t.countLabel}</span>} />
+    <section className="admin-panel admin-list-panel">
+      <div className="admin-toolbar"><div className="admin-search"><Icon name="search" size={17} /><input value={search} onChange={(e) => setSearch(e.target.value)} placeholder={t.searchCustomers} aria-label={t.searchCustomers} /></div><button className="admin-button secondary" onClick={refresh}><Icon name="refresh" size={15} />{t.refresh}</button></div>
+      <StatePanel loading={loading} error={error} retry={refresh} empty={filtered.length === 0 ? t.noCustomers : null}>
+        <div className="admin-table-scroll"><table className="admin-table"><thead><tr><th>{t.name}</th><th>{t.contact}</th><th>{t.bookings}</th><th>{t.bookingValue}</th><th>{t.joined}</th><th>{t.account}</th></tr></thead><tbody>
+          {filtered.map((customer) => <tr key={customer.id}><td><div className="admin-customer-cell"><span>{customer.fullName.trim().slice(0, 1).toUpperCase()}</span><strong>{customer.fullName}</strong></div><small className="admin-id">#{customer.id}</small></td><td><strong>{customer.email}</strong><small>{customer.phone || t.emptyValue}</small></td><td><strong>{customer.bookingCount}</strong><small>{ar ? 'حجوزات غير ملغاة' : 'non-cancelled bookings'}</small></td><td className="admin-money-cell"><strong>{money(customer.bookingValue, locale)}</strong></td><td>{dateOnly(customer.createdAt, locale)}</td><td><Badge tone={customer.active ? 'success' : 'danger'}>{customer.active ? t.active : t.inactive}</Badge></td></tr>)}
+        </tbody></table></div>
+      </StatePanel>
+    </section>
+  </>
+}
