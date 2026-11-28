@@ -9,7 +9,7 @@
 
 /* ─── Hero ─────────────────────────────────────────────────────────────────── */
 .mm-hero {
-  background: linear-gradient(135deg, #064778 0%, #005fa7 55%, #06477b 100%);
+  background: #015fa7;
   color: white;
   padding: clamp(40px, 6vw, 80px) clamp(20px, 5vw, 60px);
   position: relative;
@@ -35,7 +35,7 @@
 }
 .mm-hero-eyebrow {
   font-size: 10px;
-  font-weight: 900;
+  font-weight: 600;
   letter-spacing: .18em;
   text-transform: uppercase;
   color: #c5e2ff;
@@ -43,7 +43,7 @@
 }
 .mm-hero h1 {
   font-size: clamp(32px, 5vw, 56px);
-  font-weight: 900;
+  font-weight: 600;
   letter-spacing: -.06em;
   line-height: 1.05;
   margin: 0 0 16px;
@@ -73,15 +73,15 @@
   padding: 16px 20px;
   background: white;
   border: 1px solid #e0e8f1;
-  border-radius: 16px;
-  box-shadow: 0 4px 20px rgba(20,50,82,.05);
+  border-radius: 4px;
+  box-shadow: none;
 }
 .mm-filters label {
   display: flex;
   flex-direction: column;
   gap: 5px;
   font-size: 9px;
-  font-weight: 800;
+  font-weight: 600;
   color: #66778d;
   text-transform: uppercase;
   letter-spacing: .08em;
@@ -89,7 +89,7 @@
 .mm-filters select {
   min-height: 38px;
   border: 1px solid #e0e8f1;
-  border-radius: 10px;
+  border-radius: 4px;
   background: #f4f8fc;
   color: #0b1c31;
   padding: 0 12px;
@@ -102,11 +102,11 @@
 .mm-filter-reset {
   margin-top: auto;
   border: 1px solid #e0e8f1;
-  border-radius: 10px;
+  border-radius: 4px;
   background: white;
   color: #66778d;
   font-size: 10px;
-  font-weight: 800;
+  font-weight: 600;
   padding: 0 14px;
   min-height: 38px;
   cursor: pointer;
@@ -125,14 +125,14 @@
 .mm-card {
   background: white;
   border: 1px solid #e0e8f1;
-  border-radius: 18px;
-  box-shadow: 0 4px 24px rgba(20,50,82,.06);
+  border-radius: 4px;
+  box-shadow: none;
   overflow: hidden;
   display: flex;
   flex-direction: column;
   transition: box-shadow .2s, transform .2s;
 }
-.mm-card:hover { box-shadow: 0 8px 40px rgba(20,50,82,.11); transform: translateY(-2px); }
+.mm-card:hover { box-shadow: none; transform: translateY(-2px); }
 
 .mm-card-header {
   padding: 18px 20px 14px;
@@ -147,9 +147,9 @@
   align-items: center;
   gap: 7px;
   font-size: 11px;
-  font-weight: 800;
+  font-weight: 600;
   padding: 6px 12px;
-  border-radius: 999px;
+  border-radius: 4px;
   background: #e9f3fc;
   color: #005fa7;
   border: 1px solid rgba(0,95,167,.15);
@@ -159,9 +159,9 @@
 
 .mm-status-badge {
   font-size: 8px;
-  font-weight: 900;
+  font-weight: 600;
   padding: 4px 9px;
-  border-radius: 999px;
+  border-radius: 4px;
   background: #e9f8f1;
   color: #137b51;
   border: 1px solid #d3f1e3;
@@ -191,14 +191,14 @@
 }
 .mm-meta-label {
   font-size: 8px;
-  font-weight: 900;
+  font-weight: 600;
   text-transform: uppercase;
   letter-spacing: .1em;
   color: #8b98aa;
 }
 .mm-meta-value {
   font-size: 11px;
-  font-weight: 700;
+  font-weight: 500;
   color: #0b1c31;
 }
 
@@ -217,14 +217,14 @@
 .mm-capacity-label strong { color: #0b1c31; }
 .mm-capacity-bar {
   height: 6px;
-  border-radius: 999px;
+  border-radius: 4px;
   background: #e0e8f1;
   overflow: hidden;
 }
 .mm-capacity-fill {
   height: 100%;
   background: #005fa7;
-  border-radius: 999px;
+  border-radius: 4px;
   transition: width .4s ease;
 }
 .mm-capacity-fill.full { background: #d97706; }
@@ -234,9 +234,9 @@
   align-items: center;
   gap: 5px;
   font-size: 9px;
-  font-weight: 800;
+  font-weight: 600;
   padding: 4px 9px;
-  border-radius: 999px;
+  border-radius: 4px;
   border: 1px solid #e0e8f1;
   color: #66778d;
   background: #f4f8fc;
@@ -257,14 +257,14 @@
 }
 .mm-price-value {
   font-size: 20px;
-  font-weight: 900;
+  font-weight: 600;
   letter-spacing: -.04em;
   color: #005fa7;
 }
 .mm-price-label {
   font-size: 9px;
   color: #8b98aa;
-  font-weight: 700;
+  font-weight: 500;
 }
 .mm-join-btn {
   min-height: 40px;
@@ -272,7 +272,7 @@
   background: #005fa7;
   color: white;
   border: none;
-  border-radius: 11px;
+  border-radius: 4px;
   font-size: 11px;
   font-weight: 850;
   cursor: pointer;
@@ -305,7 +305,7 @@
   place-items: center;
   width: 56px;
   height: 56px;
-  border-radius: 18px;
+  border-radius: 4px;
   background: #e9f3fc;
   color: #005fa7;
 }
@@ -325,11 +325,11 @@
 }
 .mm-modal {
   background: white;
-  border-radius: 22px;
+  border-radius: 4px;
   width: min(520px, 100%);
   max-height: 90vh;
   overflow-y: auto;
-  box-shadow: 0 30px 80px rgba(0,0,0,.25);
+  box-shadow: none;
   animation: mm-slide-up .25s ease;
 }
 @keyframes mm-slide-up {
@@ -345,7 +345,7 @@
 }
 .mm-modal-header h2 {
   font-size: 22px;
-  font-weight: 900;
+  font-weight: 600;
   letter-spacing: -.04em;
   margin: 0;
   color: #0b1c31;
@@ -356,7 +356,7 @@
   width: 34px;
   height: 34px;
   border: 1px solid #e0e8f1;
-  border-radius: 10px;
+  border-radius: 4px;
   background: white;
   cursor: pointer;
   color: #66778d;
@@ -382,7 +382,7 @@
   padding: 14px 16px;
   background: #e9f3fc;
   border: 1px solid rgba(0,95,167,.2);
-  border-radius: 13px;
+  border-radius: 4px;
   font-size: 11px;
   line-height: 1.7;
   color: #0b1c31;
@@ -394,7 +394,7 @@
   gap: 10px;
   margin-top: 20px;
 }
-.mm-modal-actions button { flex: 1; min-height: 44px; border-radius: 12px; font-size: 12px; font-weight: 850; cursor: pointer; border: 1px solid transparent; transition: background .2s; }
+.mm-modal-actions button { flex: 1; min-height: 44px; border-radius: 4px; font-size: 12px; font-weight: 850; cursor: pointer; border: 1px solid transparent; transition: background .2s; }
 .mm-modal-actions .primary { background: #005fa7; color: white; }
 .mm-modal-actions .primary:hover:not(:disabled) { background: #064a80; }
 .mm-modal-actions .secondary { background: white; color: #0b1c31; border-color: #e0e8f1; }
@@ -420,7 +420,7 @@
 }
 .mm-my-page h1 {
   font-size: clamp(26px, 4vw, 38px);
-  font-weight: 900;
+  font-weight: 600;
   letter-spacing: -.055em;
   margin: 0 0 8px;
   color: #0b1c31;
@@ -430,10 +430,10 @@
 .mm-reservation-card {
   background: white;
   border: 1px solid #e0e8f1;
-  border-radius: 16px;
+  border-radius: 4px;
   padding: 20px;
   margin-bottom: 14px;
-  box-shadow: 0 2px 12px rgba(20,50,82,.05);
+  box-shadow: none;
 }
 .mm-reservation-card.cancelled { opacity: .7; }
 .mm-res-header {
@@ -451,8 +451,8 @@
   gap: 10px;
   margin-bottom: 14px;
 }
-.mm-res-item label { font-size: 8px; font-weight: 900; text-transform: uppercase; letter-spacing: .1em; color: #8b98aa; display: block; margin-bottom: 3px; }
-.mm-res-item span  { font-size: 11px; font-weight: 700; color: #0b1c31; }
+.mm-res-item label { font-size: 8px; font-weight: 600; text-transform: uppercase; letter-spacing: .1em; color: #8b98aa; display: block; margin-bottom: 3px; }
+.mm-res-item span  { font-size: 11px; font-weight: 500; color: #0b1c31; }
 .mm-res-footer {
   display: flex;
   align-items: center;
@@ -465,7 +465,7 @@
   border: 1px solid #bf3e43;
   background: white;
   color: #bf3e43;
-  border-radius: 10px;
+  border-radius: 4px;
   padding: 0 14px;
   min-height: 34px;
   font-size: 10px;
@@ -480,7 +480,7 @@
 .mm-waitlist-card {
   background: #fff6e6;
   border: 1px solid #f2e2bc;
-  border-radius: 14px;
+  border-radius: 4px;
   padding: 16px 18px;
   margin-bottom: 14px;
   display: flex;
@@ -491,9 +491,9 @@
 .mm-waitlist-card-content { flex: 1; }
 .mm-waitlist-card h4 { margin: 0 0 4px; font-size: 13px; font-weight: 850; color: #0b1c31; }
 .mm-waitlist-card p  { margin: 0; font-size: 11px; color: #66778d; }
-.mm-offer-countdown { font-size: 13px; font-weight: 900; color: #137b51; }
+.mm-offer-countdown { font-size: 13px; font-weight: 600; color: #137b51; }
 .mm-offer-actions { display: flex; gap: 8px; margin-top: 12px; }
-.mm-offer-actions button { min-height: 34px; padding: 0 14px; border-radius: 10px; font-size: 10px; font-weight: 850; cursor: pointer; border: 1px solid transparent; }
+.mm-offer-actions button { min-height: 34px; padding: 0 14px; border-radius: 4px; font-size: 10px; font-weight: 850; cursor: pointer; border: 1px solid transparent; }
 .mm-offer-actions .accept { background: #005fa7; color: white; }
 .mm-offer-actions .accept:hover { background: #064a80; }
 .mm-offer-actions .decline { background: white; color: #bf3e43; border-color: #bf3e43; }
@@ -501,7 +501,7 @@
 
 /* ─── Dark theme support ────────────────────────────────────────────────────── */
 :root[data-theme='dark'] .mm-page { background: #0b1423; color: #f1f6ff; }
-:root[data-theme='dark'] .mm-hero { background: linear-gradient(135deg, #0b1e35 0%, #0d3059 55%, #0b1e35 100%); }
+:root[data-theme='dark'] .mm-hero { background: #15243a; }
 :root[data-theme='dark'] .mm-filters { background: #111e31; border-color: #243650; }
 :root[data-theme='dark'] .mm-filters select { background: #16263e; color: #f1f6ff; border-color: #243650; }
 :root[data-theme='dark'] .mm-filter-reset { background: #111e31; color: #a7b5c9; border-color: #243650; }

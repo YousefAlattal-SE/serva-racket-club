@@ -63,10 +63,10 @@
   position: relative;
   z-index: 1;
   /* Extra depth in dark mode */
-  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.14) !important;
+  box-shadow: none !important;
 }
 :root[data-theme='dark'] .auth {
-  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.42) !important;
+  box-shadow: none !important;
 }
 
 /* Auth inputs theme-aware */
@@ -98,7 +98,7 @@
    Ensure dark mode uses the landing blue token. */
 :root[data-theme='dark'] button.primary {
   background: var(--blue, #5d96f4);
-  box-shadow: 0 6px 18px rgba(93, 150, 244, 0.30);
+  box-shadow: none;
 }
 :root[data-theme='dark'] button.primary:hover {
   background: var(--blue-dark, #3d73d9);
@@ -158,16 +158,6 @@ html {
    panels keep their own opaque surfaces, and the canvas shows through.
    ═══════════════════════════════════════════════════════════════════ */
 
-/* Home page — all top-level section containers */
-.serva-site,
-.hero,
-.stats-strip,
-.section,
-.section-dark,
-.membership-section,
-.location-section,
-.final-cta,
-.site-footer,
 /* Club / secondary pages */
 .club-page,
 .secondary-page {

@@ -2,33 +2,65 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#080a0b" />
-    <meta name="description" content="Serva Racket Club — premium padel, tennis and pickleball in Amman, Jordan. Open daily until 2 AM." />
-    <meta property="og:title" content="SERVA Racket Club — Amman" />
-    <meta property="og:description" content="Premium racket sports in Amman. 4 padel courts, 2 tennis courts, 1 pickleball court. Open until 2 AM." />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#f7f6f3" />
+    <title>SERVA Racket Club: padel, tennis and pickleball courts in Amman</title>
+    <meta name="description" content="Seven floodlit courts in Dahyet Al-Nakheel, open every day from 8 AM to 2 AM. Book padel, tennis or pickleball by the hour." />
     <meta property="og:type" content="website" />
+    <meta property="og:title" content="SERVA Racket Club: padel, tennis and pickleball courts in Amman" />
+    <meta property="og:description" content="Four padel courts, two tennis courts and a pickleball court, floodlit until 2 AM." />
     <meta property="og:url" content="https://servaclub.com" />
+    <meta property="og:image" content="/share.jpg" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="canonical" href="https://servaclub.com/" />
     <link rel="icon" type="image/png" href="/serva-logo-mark.png">
-    <title>SERVA Racket Club — Amman</title>
+    <meta name="site-kind" content="other" />
+    <meta name="page-type" content="place" />
+    <meta name="page-kind" content="place" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <!--
-      Inline theme initialiser: runs synchronously before React mounts so
-      the page is never briefly rendered in the wrong colour scheme.
-      Reads 'serva-theme-v2' from localStorage (same key the app uses).
+      Inline initialiser, runs before React mounts:
+      1. the colour scheme from 'serva-theme-v2' (the same key the app uses), so the page never
+         flashes in the wrong scheme;
+      2. on the public marketing routes, the design kit's stylesheets and the hero's entrance
+         class, so the first paint is already styled (src/site/useSiteKit.js keeps them in step
+         when the visitor moves between routes).
     -->
     <script>
       (function () {
         try {
           var t = localStorage.getItem('serva-theme-v2') || 'light';
           document.documentElement.dataset.theme = t;
-          // Adjust theme-color meta for browser chrome
           var mc = document.querySelector('meta[name="theme-color"]');
-          if (mc) mc.content = t === 'dark' ? '#0d1424' : '#f4f8fc';
+          if (mc) mc.content = t === 'dark' ? '#0f1b2d' : '#f7f6f3';
         } catch (e) {}
       })();
     </script>
   </head>
   <body>
+    <!-- after the app's own stylesheet in <head>, so the kit's rules win on the marketing routes -->
+    <script>
+      (function () {
+        var site =['/', '/courts', '/pricing', '/membership', '/gallery', '/contact'];
+        if (site.indexOf(location.pathname.replace(/\/+$/, '') || '/') === -1) return;
+        var h = document.documentElement;
+        h.setAttribute('data-type', 'place');
+        h.setAttribute('data-radius', 'sharp');
+        h.setAttribute('data-buttons', 'solid');
+        h.setAttribute('data-motion', '');
+        h.classList.add('site-kit', 'm-enter', 'mo-js');
+        setTimeout(function () { h.classList.add('m-enter-done'); }, 700);
+        setTimeout(function () { h.classList.add('mo-safe'); }, 2500);
+        [
+          'https://fonts.googleapis.com/css2?family=Albert+Sans:wght@400..600&family=IBM+Plex+Sans+Arabic:wght@400;500&display=swap',
+          '/assets/system.css', '/assets/ui/cards.css', '/assets/motion/motion.css',
+          '/assets/layout/layout.css', '/assets/site.css'
+        ].forEach(function (href) {
+          document.write('<link rel="stylesheet" data-site-kit="' + href + '" href="' + href + '">');
+        });
+      })();
+    </script>
     <div id="root"></div>
     <script type="module" src="/src/main.jsx"></script>
   </body>

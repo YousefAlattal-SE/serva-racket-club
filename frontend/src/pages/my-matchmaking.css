@@ -4,7 +4,7 @@
 }
 
 .my-matchmaking-page[dir='rtl'] {
-  font-family: 'Cairo', var(--body, 'Inter', sans-serif);
+  font-family: var(--font-body);
 }
 
 .my-matchmaking-page .mym-offers-section {
@@ -27,14 +27,14 @@
   height: 48px;
   flex: 0 0 auto;
   border: 1px solid color-mix(in srgb, #26966b 25%, var(--mb-line));
-  border-radius: 13px;
+  border-radius: 4px;
   color: #168257;
   background: #e9f8f1;
 }
 
 .mym-offer-icon span {
   font-size: 21px;
-  font-weight: 800;
+  font-weight: 600;
 }
 
 .mym-waitlist-icon {
@@ -55,7 +55,7 @@
   min-height: 24px;
   padding: 3px 9px;
   border: 1px solid color-mix(in srgb, #26966b 28%, var(--mb-line));
-  border-radius: 999px;
+  border-radius: 4px;
   color: #168257;
   background: color-mix(in srgb, #26966b 9%, var(--mb-surface));
   font-variant-numeric: tabular-nums;
@@ -79,7 +79,7 @@
   min-height: 37px;
   padding: 8px 14px;
   border: 1px solid transparent;
-  border-radius: 999px;
+  border-radius: 4px;
   font-family: inherit;
   font-size: 11px;
   font-weight: 750;
@@ -180,7 +180,7 @@
   margin-top: 4px;
   color: var(--mb-blue);
   font-size: 11px;
-  font-weight: 800;
+  font-weight: 600;
   text-decoration: none;
 }
 
@@ -198,7 +198,7 @@
   margin-top: 34px;
   padding: 16px 18px;
   border: 1px solid var(--mb-line);
-  border-radius: 14px;
+  border-radius: 4px;
   color: var(--mb-muted);
   background: var(--mb-panel);
   font-size: 12px;
@@ -248,7 +248,7 @@
   .mym-waitlist-icon {
     width: 39px;
     height: 39px;
-    border-radius: 11px;
+    border-radius: 4px;
   }
 }
 

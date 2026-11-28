@@ -3,7 +3,6 @@ import { Link, useNavigate } from 'react-router-dom'
 import { errorMessage } from '../api'
 import { useAuth } from '../auth'
 import logo from '../assets/serva-logo.jpg'
-import TennisBallBackground from '../TennisBallBackground'
 import '../tennis-ball-bg.css'
 
 const COPY = {
@@ -141,7 +140,6 @@ export default function Login() {
 
     return (
         <div className={`auth-bg-page tennis-bg-wrap${ar ? ' auth-bg-page--rtl' : ''}`} dir={ar ? 'rtl' : 'ltr'}>
-            <TennisBallBackground />
 
             <div className="auth-page-controls" dir="ltr">
                 <button type="button" className="auth-control auth-language-toggle" onClick={toggleLocale} aria-label={ar ? 'Switch to English' : 'التبديل إلى العربية'}>

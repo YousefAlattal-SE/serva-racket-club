@@ -3,7 +3,6 @@ import { Link, NavLink, Outlet } from 'react-router-dom'
 import { AnimatePresence, motion } from 'framer-motion'
 import { useAuth } from './auth'
 import servaLogo from './assets/serva-logo-mark.png'
-import TennisBallBackground from './TennisBallBackground'
 import './booking.css'
 import './tennis-ball-bg.css'
 
@@ -109,7 +108,6 @@ export default function Layout() {
 
     return (
         <div className="tennis-bg-wrap" style={{ minHeight: '100vh', position: 'relative', background: 'var(--page, var(--bg, #f4f8fc))' }}>
-            <TennisBallBackground />
 
             <header className={`site-nav ${scrolled ? 'scrolled' : ''} booking-site-nav`}>
                 <div className="nav-shell">

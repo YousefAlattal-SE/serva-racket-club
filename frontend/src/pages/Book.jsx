@@ -4,6 +4,7 @@ import { addDays, format, parseISO } from 'date-fns'
 import { motion } from 'framer-motion'
 import api, { errorMessage } from '../api'
 import { formatTime } from '../format'
+import padelCourts from '../assets/serva-padel-courts.webp'
 
 const SPORTS = ['padel', 'tennis', 'pickleball']
 const SPORT_DETAILS = {
@@ -221,18 +222,10 @@ export default function Book() {
                         <span><i className="booking-check">✓</i> {t.flexible}</span>
                     </div>
                 </div>
-                <div className="booking-hero-visual" aria-label={isArabic ? 'رسم توضيحي لملعب سيرفا' : 'SERVA court illustration'} role="img">
-                    <div className="booking-visual-top"><span className="booking-live-dot" /> {t.openDaily}</div>
-                    <div className="booking-court-art">
-                        <span className="court-line court-line-outer" />
-                        <span className="court-line court-line-middle" />
-                        <span className="court-line court-line-center" />
-                        <span className="court-line court-line-service-one" />
-                        <span className="court-line court-line-service-two" />
-                        <span className="court-ball" />
-                    </div>
-                    <div className="booking-visual-bottom"><div><span>{t.courtHours}</span><strong>{t.hoursLine}</strong></div><div className="booking-visual-arrow">↗</div></div>
-                </div>
+                <figure className="booking-hero-photo">
+                    <img src={padelCourts} alt={isArabic ? 'ملاعب البادل في سيرفا' : 'Padel courts three and four at SERVA under a clear sky'} />
+                    <div className="booking-hero-photo-hours"><span>{t.courtHours}</span><strong>{t.hoursLine}</strong></div>
+                </figure>
             </section>
 
             <section className="booking-stats" aria-label={isArabic ? 'معلومات النادي' : 'Club facts'}>

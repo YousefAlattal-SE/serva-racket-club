@@ -22,3 +22,8 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Tool working folders (browser profiles, screenshots) — never commit
+.taste-skill/
+shots/
+.impeccable/
