@@ -1,38 +1,38 @@
 .admin-root {
-  --ad-bg: #f4f8fc;
-  --ad-card: #ffffff;
-  --ad-card-alt: #f7faff;
-  --ad-ink: #0b1c31;
-  --ad-muted: #66778d;
-  --ad-soft: #8b98aa;
-  --ad-line: #e0e8f1;
-  --ad-line-strong: #ccd8e6;
-  --ad-blue: #005fa7;
-  --ad-blue-dark: #064a80;
-  --ad-blue-soft: #e9f3fc;
-  --ad-shadow: 0 18px 48px rgba(20, 50, 82, .055);
+  --ad-bg: var(--bg);
+  --ad-card: var(--surface);
+  --ad-card-alt: var(--surface-2);
+  --ad-ink: var(--text);
+  --ad-muted: var(--text-muted);
+  --ad-soft: var(--text-dim);
+  --ad-line: var(--line);
+  --ad-line-strong: var(--line-strong);
+  --ad-blue: var(--brand-ink);
+  --ad-blue-dark: var(--brand-press);
+  --ad-blue-soft: var(--brand-tint);
+  --ad-shadow: var(--shadow-md);
   min-height: 100vh;
   background: var(--ad-bg);
   color: var(--ad-ink);
-  font-family: 'Inter', 'Cairo', system-ui, sans-serif;
+  font-family: var(--font-body);
   font-size: 14px;
   line-height: 1.5;
   display: flex;
   isolation: isolate;
 }
 :root[data-theme='dark'] .admin-root {
-  --ad-bg: #0b1423;
-  --ad-card: #111e31;
-  --ad-card-alt: #16263e;
-  --ad-ink: #f1f6ff;
-  --ad-muted: #a7b5c9;
-  --ad-soft: #7e90aa;
-  --ad-line: #243650;
-  --ad-line-strong: #344b68;
-  --ad-blue: #65a6f5;
-  --ad-blue-dark: #3b83dc;
-  --ad-blue-soft: #1b3556;
-  --ad-shadow: 0 18px 48px rgba(0, 0, 0, .18);
+  --ad-bg: var(--bg);
+  --ad-card: var(--surface);
+  --ad-card-alt: var(--surface-2);
+  --ad-ink: var(--text);
+  --ad-muted: var(--text-muted);
+  --ad-soft: var(--text-dim);
+  --ad-line: var(--line);
+  --ad-line-strong: var(--line-strong);
+  --ad-blue: var(--brand-ink);
+  --ad-blue-dark: var(--brand-press);
+  --ad-blue-soft: var(--brand-tint);
+  --ad-shadow: var(--shadow-md);
 }
 .admin-root * { box-sizing: border-box; }
 .admin-root button, .admin-root input, .admin-root select { font: inherit; }
@@ -341,7 +341,7 @@
 .admin-contact-messages-panel { overflow: hidden; }
 .admin-contact-message-list { display: grid; gap: 12px; padding: 0 19px 19px; }
 .admin-contact-message-card { min-width: 0; padding: 17px; border: 1px solid var(--ad-line); border-radius: 4px; background: var(--ad-card); }
-.admin-contact-message-card.is-new { border-inline-start: 3px solid var(--ad-blue); background: color-mix(in srgb, var(--ad-blue-soft) 32%, var(--ad-card)); }
+.admin-contact-message-card.is-new { border-color: var(--ad-blue); background: color-mix(in srgb, var(--ad-blue-soft) 32%, var(--ad-card)); }
 .admin-contact-message-heading, .admin-contact-message-heading > div { display: flex; align-items: center; gap: 11px; }
 .admin-contact-message-heading { justify-content: space-between; gap: 15px; }
 .admin-contact-message-heading > div { min-width: 0; }
