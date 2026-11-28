@@ -138,12 +138,24 @@ export default function Book() {
     )
 
     useEffect(() => {
+        load()
+    }, [load])
+
+    function changeDate(nextDate) {
+        setDate(nextDate)
         setSelected(null)
         setData(null)
         setError('')
         setNotice('')
-        load()
-    }, [load])
+    }
+
+    function changeSport(nextSport) {
+        setSport(nextSport)
+        setSelected(null)
+        setData(null)
+        setError('')
+        setNotice('')
+    }
 
     function pick(court, index) {
         setSelected({ court, index })
@@ -243,7 +255,7 @@ export default function Book() {
                             const key = format(day, 'yyyy-MM-dd')
                             const active = key === date
                             return (
-                                <button key={key} type="button" className={`booking-day ${active ? 'is-active' : ''}`} aria-pressed={active} onClick={() => setDate(key)}>
+                                <button key={key} type="button" className={`booking-day ${active ? 'is-active' : ''}`} aria-pressed={active} onClick={() => changeDate(key)}>
                                     <span className="booking-day-week">{WEEKDAYS[locale][day.getDay()]}</span>
                                     <strong>{day.getDate()}</strong>
                                     <span className="booking-day-month">{MONTHS[locale][day.getMonth()]}</span>
@@ -260,7 +272,7 @@ export default function Book() {
                             const active = item === sport
                             const details = SPORT_DETAILS[item]
                             return (
-                                <button key={item} type="button" className={`booking-sport-option ${active ? 'is-active' : ''}`} aria-pressed={active} onClick={() => setSport(item)}>
+                                <button key={item} type="button" className={`booking-sport-option ${active ? 'is-active' : ''}`} aria-pressed={active} onClick={() => changeSport(item)}>
                                     <span className="booking-sport-mark">{details.mark}</span>
                                     <span className="booking-sport-copy"><strong>{details[isArabic ? 'ar' : 'en']}</strong><small>{details[isArabic ? 'courtsAr' : 'courtsEn']}</small></span>
                                     <span className="booking-sport-indicator" aria-hidden="true">{active ? '✓' : '＋'}</span>

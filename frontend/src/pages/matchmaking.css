@@ -1,0 +1,540 @@
+/* Matchmaking page styles — follows SERVA blue-and-white design */
+
+.mm-page {
+  min-height: 100vh;
+  background: var(--bg, #f4f8fc);
+  color: var(--ink, #0b1c31);
+  font-family: 'Inter', 'Cairo', system-ui, sans-serif;
+}
+
+/* ─── Hero ─────────────────────────────────────────────────────────────────── */
+.mm-hero {
+  background: linear-gradient(135deg, #064778 0%, #005fa7 55%, #06477b 100%);
+  color: white;
+  padding: clamp(40px, 6vw, 80px) clamp(20px, 5vw, 60px);
+  position: relative;
+  overflow: hidden;
+}
+.mm-hero::after {
+  content: '';
+  position: absolute;
+  width: 480px;
+  height: 480px;
+  border-radius: 50%;
+  border: 1px solid rgba(255,255,255,.12);
+  right: -120px;
+  bottom: -200px;
+  box-shadow: 0 0 0 40px rgba(255,255,255,.025);
+  pointer-events: none;
+}
+.mm-hero-inner {
+  max-width: 1200px;
+  margin: 0 auto;
+  position: relative;
+  z-index: 1;
+}
+.mm-hero-eyebrow {
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: .18em;
+  text-transform: uppercase;
+  color: #c5e2ff;
+  margin-bottom: 14px;
+}
+.mm-hero h1 {
+  font-size: clamp(32px, 5vw, 56px);
+  font-weight: 900;
+  letter-spacing: -.06em;
+  line-height: 1.05;
+  margin: 0 0 16px;
+}
+.mm-hero p {
+  max-width: 560px;
+  color: #d3e7f9;
+  font-size: 14px;
+  line-height: 1.75;
+  margin: 0;
+}
+
+/* ─── Content shell ─────────────────────────────────────────────────────────── */
+.mm-content {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 36px clamp(16px, 3vw, 40px) 60px;
+}
+
+/* ─── Filters ───────────────────────────────────────────────────────────────── */
+.mm-filters {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  align-items: center;
+  margin-bottom: 28px;
+  padding: 16px 20px;
+  background: white;
+  border: 1px solid #e0e8f1;
+  border-radius: 16px;
+  box-shadow: 0 4px 20px rgba(20,50,82,.05);
+}
+.mm-filters label {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: 9px;
+  font-weight: 800;
+  color: #66778d;
+  text-transform: uppercase;
+  letter-spacing: .08em;
+}
+.mm-filters select {
+  min-height: 38px;
+  border: 1px solid #e0e8f1;
+  border-radius: 10px;
+  background: #f4f8fc;
+  color: #0b1c31;
+  padding: 0 12px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  min-width: 130px;
+}
+.mm-filters select:focus { outline: none; border-color: #005fa7; }
+.mm-filter-reset {
+  margin-top: auto;
+  border: 1px solid #e0e8f1;
+  border-radius: 10px;
+  background: white;
+  color: #66778d;
+  font-size: 10px;
+  font-weight: 800;
+  padding: 0 14px;
+  min-height: 38px;
+  cursor: pointer;
+  transition: border-color .2s, color .2s;
+}
+.mm-filter-reset:hover { border-color: #005fa7; color: #005fa7; }
+
+/* ─── Match grid ────────────────────────────────────────────────────────────── */
+.mm-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 18px;
+}
+
+/* ─── Match card ────────────────────────────────────────────────────────────── */
+.mm-card {
+  background: white;
+  border: 1px solid #e0e8f1;
+  border-radius: 18px;
+  box-shadow: 0 4px 24px rgba(20,50,82,.06);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  transition: box-shadow .2s, transform .2s;
+}
+.mm-card:hover { box-shadow: 0 8px 40px rgba(20,50,82,.11); transform: translateY(-2px); }
+
+.mm-card-header {
+  padding: 18px 20px 14px;
+  border-bottom: 1px solid #f0f5fb;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.mm-sport-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 11px;
+  font-weight: 800;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: #e9f3fc;
+  color: #005fa7;
+  border: 1px solid rgba(0,95,167,.15);
+}
+.mm-sport-badge.tennis   { background: #e4f3fb; color: #1484b7; border-color: rgba(20,132,183,.2); }
+.mm-sport-badge.pickleball { background: #eeecff; color: #6d66c7; border-color: rgba(109,102,199,.2); }
+
+.mm-status-badge {
+  font-size: 8px;
+  font-weight: 900;
+  padding: 4px 9px;
+  border-radius: 999px;
+  background: #e9f8f1;
+  color: #137b51;
+  border: 1px solid #d3f1e3;
+}
+.mm-status-badge.full    { background: #fff6e6; color: #94610b; border-color: #f2e2bc; }
+.mm-status-badge.cancelled { background: #fff0f0; color: #bf3e43; border-color: #f8d7d7; }
+
+.mm-card-body { padding: 16px 20px; flex: 1; }
+.mm-card-title {
+  font-size: 16px;
+  font-weight: 850;
+  letter-spacing: -.03em;
+  margin: 0 0 14px;
+  color: #0b1c31;
+  line-height: 1.2;
+}
+.mm-card-meta {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.mm-meta-item {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.mm-meta-label {
+  font-size: 8px;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: .1em;
+  color: #8b98aa;
+}
+.mm-meta-value {
+  font-size: 11px;
+  font-weight: 700;
+  color: #0b1c31;
+}
+
+/* Capacity bar */
+.mm-capacity {
+  margin-bottom: 14px;
+}
+.mm-capacity-label {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 10px;
+  color: #66778d;
+  margin-bottom: 6px;
+}
+.mm-capacity-label strong { color: #0b1c31; }
+.mm-capacity-bar {
+  height: 6px;
+  border-radius: 999px;
+  background: #e0e8f1;
+  overflow: hidden;
+}
+.mm-capacity-fill {
+  height: 100%;
+  background: #005fa7;
+  border-radius: 999px;
+  transition: width .4s ease;
+}
+.mm-capacity-fill.full { background: #d97706; }
+
+.mm-skill-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 9px;
+  font-weight: 800;
+  padding: 4px 9px;
+  border-radius: 999px;
+  border: 1px solid #e0e8f1;
+  color: #66778d;
+  background: #f4f8fc;
+  margin-bottom: 4px;
+}
+
+.mm-card-footer {
+  padding: 14px 20px 18px;
+  border-top: 1px solid #f0f5fb;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.mm-price {
+  display: flex;
+  flex-direction: column;
+}
+.mm-price-value {
+  font-size: 20px;
+  font-weight: 900;
+  letter-spacing: -.04em;
+  color: #005fa7;
+}
+.mm-price-label {
+  font-size: 9px;
+  color: #8b98aa;
+  font-weight: 700;
+}
+.mm-join-btn {
+  min-height: 40px;
+  padding: 0 18px;
+  background: #005fa7;
+  color: white;
+  border: none;
+  border-radius: 11px;
+  font-size: 11px;
+  font-weight: 850;
+  cursor: pointer;
+  transition: background .2s, transform .2s;
+  white-space: nowrap;
+}
+.mm-join-btn:hover:not(:disabled) { background: #064a80; transform: translateY(-1px); }
+.mm-join-btn:disabled { opacity: .6; cursor: not-allowed; }
+.mm-join-btn.waitlist {
+  background: white;
+  color: #005fa7;
+  border: 1px solid #005fa7;
+}
+.mm-join-btn.waitlist:hover:not(:disabled) { background: #e9f3fc; }
+
+/* ─── State panels ──────────────────────────────────────────────────────────── */
+.mm-state {
+  min-height: 240px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  text-align: center;
+  color: #66778d;
+  grid-column: 1 / -1;
+}
+.mm-state-icon {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 18px;
+  background: #e9f3fc;
+  color: #005fa7;
+}
+.mm-state strong { font-size: 14px; color: #0b1c31; }
+.mm-state p { font-size: 12px; margin: 0; }
+
+/* ─── Modal / confirmation ──────────────────────────────────────────────────── */
+.mm-modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(5,13,24,.52);
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+.mm-modal {
+  background: white;
+  border-radius: 22px;
+  width: min(520px, 100%);
+  max-height: 90vh;
+  overflow-y: auto;
+  box-shadow: 0 30px 80px rgba(0,0,0,.25);
+  animation: mm-slide-up .25s ease;
+}
+@keyframes mm-slide-up {
+  from { opacity: 0; transform: translateY(20px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.mm-modal-header {
+  padding: 24px 24px 0;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+.mm-modal-header h2 {
+  font-size: 22px;
+  font-weight: 900;
+  letter-spacing: -.04em;
+  margin: 0;
+  color: #0b1c31;
+}
+.mm-modal-close {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border: 1px solid #e0e8f1;
+  border-radius: 10px;
+  background: white;
+  cursor: pointer;
+  color: #66778d;
+  flex: 0 0 auto;
+}
+.mm-modal-close:hover { border-color: #005fa7; color: #005fa7; }
+.mm-modal-body { padding: 20px 24px 24px; }
+
+.mm-confirm-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 0;
+  border-bottom: 1px solid #f0f5fb;
+  font-size: 12px;
+}
+.mm-confirm-row:last-child { border-bottom: 0; }
+.mm-confirm-row span:first-child { color: #66778d; font-weight: 600; }
+.mm-confirm-row span:last-child  { font-weight: 750; color: #0b1c31; }
+
+.mm-payment-notice {
+  margin: 18px 0 0;
+  padding: 14px 16px;
+  background: #e9f3fc;
+  border: 1px solid rgba(0,95,167,.2);
+  border-radius: 13px;
+  font-size: 11px;
+  line-height: 1.7;
+  color: #0b1c31;
+}
+.mm-payment-notice strong { color: #005fa7; display: block; margin-bottom: 3px; }
+
+.mm-modal-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 20px;
+}
+.mm-modal-actions button { flex: 1; min-height: 44px; border-radius: 12px; font-size: 12px; font-weight: 850; cursor: pointer; border: 1px solid transparent; transition: background .2s; }
+.mm-modal-actions .primary { background: #005fa7; color: white; }
+.mm-modal-actions .primary:hover:not(:disabled) { background: #064a80; }
+.mm-modal-actions .secondary { background: white; color: #0b1c31; border-color: #e0e8f1; }
+.mm-modal-actions .secondary:hover { border-color: #005fa7; color: #005fa7; }
+.mm-modal-actions button:disabled { opacity: .6; cursor: not-allowed; }
+
+.mm-success-check {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: #e9f8f1;
+  color: #137b51;
+  margin: 0 auto 16px;
+}
+
+/* ─── My reservations page ──────────────────────────────────────────────────── */
+.mm-my-page {
+  max-width: 800px;
+  margin: 0 auto;
+  padding: 36px clamp(16px, 3vw, 40px) 60px;
+}
+.mm-my-page h1 {
+  font-size: clamp(26px, 4vw, 38px);
+  font-weight: 900;
+  letter-spacing: -.055em;
+  margin: 0 0 8px;
+  color: #0b1c31;
+}
+.mm-my-page > p { color: #66778d; font-size: 13px; margin: 0 0 28px; }
+
+.mm-reservation-card {
+  background: white;
+  border: 1px solid #e0e8f1;
+  border-radius: 16px;
+  padding: 20px;
+  margin-bottom: 14px;
+  box-shadow: 0 2px 12px rgba(20,50,82,.05);
+}
+.mm-reservation-card.cancelled { opacity: .7; }
+.mm-res-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+.mm-res-header h3 { font-size: 15px; font-weight: 850; margin: 0; color: #0b1c31; letter-spacing: -.03em; }
+.mm-res-badges { display: flex; gap: 6px; flex-wrap: wrap; }
+.mm-res-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.mm-res-item label { font-size: 8px; font-weight: 900; text-transform: uppercase; letter-spacing: .1em; color: #8b98aa; display: block; margin-bottom: 3px; }
+.mm-res-item span  { font-size: 11px; font-weight: 700; color: #0b1c31; }
+.mm-res-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 14px;
+  border-top: 1px solid #f0f5fb;
+}
+.mm-cancel-btn {
+  border: 1px solid #bf3e43;
+  background: white;
+  color: #bf3e43;
+  border-radius: 10px;
+  padding: 0 14px;
+  min-height: 34px;
+  font-size: 10px;
+  font-weight: 850;
+  cursor: pointer;
+  transition: background .2s;
+}
+.mm-cancel-btn:hover:not(:disabled) { background: #fff0f0; }
+.mm-cancel-btn:disabled { opacity: .5; cursor: not-allowed; }
+
+/* ─── Waitlist status card ──────────────────────────────────────────────────── */
+.mm-waitlist-card {
+  background: #fff6e6;
+  border: 1px solid #f2e2bc;
+  border-radius: 14px;
+  padding: 16px 18px;
+  margin-bottom: 14px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.mm-waitlist-card.offered { background: #e9f8f1; border-color: #d3f1e3; }
+.mm-waitlist-card-content { flex: 1; }
+.mm-waitlist-card h4 { margin: 0 0 4px; font-size: 13px; font-weight: 850; color: #0b1c31; }
+.mm-waitlist-card p  { margin: 0; font-size: 11px; color: #66778d; }
+.mm-offer-countdown { font-size: 13px; font-weight: 900; color: #137b51; }
+.mm-offer-actions { display: flex; gap: 8px; margin-top: 12px; }
+.mm-offer-actions button { min-height: 34px; padding: 0 14px; border-radius: 10px; font-size: 10px; font-weight: 850; cursor: pointer; border: 1px solid transparent; }
+.mm-offer-actions .accept { background: #005fa7; color: white; }
+.mm-offer-actions .accept:hover { background: #064a80; }
+.mm-offer-actions .decline { background: white; color: #bf3e43; border-color: #bf3e43; }
+.mm-offer-actions .decline:hover { background: #fff0f0; }
+
+/* ─── Dark theme support ────────────────────────────────────────────────────── */
+:root[data-theme='dark'] .mm-page { background: #0b1423; color: #f1f6ff; }
+:root[data-theme='dark'] .mm-hero { background: linear-gradient(135deg, #0b1e35 0%, #0d3059 55%, #0b1e35 100%); }
+:root[data-theme='dark'] .mm-filters { background: #111e31; border-color: #243650; }
+:root[data-theme='dark'] .mm-filters select { background: #16263e; color: #f1f6ff; border-color: #243650; }
+:root[data-theme='dark'] .mm-filter-reset { background: #111e31; color: #a7b5c9; border-color: #243650; }
+:root[data-theme='dark'] .mm-card { background: #111e31; border-color: #243650; }
+:root[data-theme='dark'] .mm-card-title { color: #f1f6ff; }
+:root[data-theme='dark'] .mm-meta-value { color: #f1f6ff; }
+:root[data-theme='dark'] .mm-modal { background: #111e31; }
+:root[data-theme='dark'] .mm-modal-header h2 { color: #f1f6ff; }
+:root[data-theme='dark'] .mm-modal-close { background: #16263e; border-color: #243650; color: #a7b5c9; }
+:root[data-theme='dark'] .mm-confirm-row { border-color: #243650; }
+:root[data-theme='dark'] .mm-confirm-row span:last-child { color: #f1f6ff; }
+:root[data-theme='dark'] .mm-payment-notice { background: #1b3556; border-color: #344b68; color: #d3e7f9; }
+:root[data-theme='dark'] .mm-modal-actions .secondary { background: #16263e; color: #f1f6ff; border-color: #243650; }
+:root[data-theme='dark'] .mm-reservation-card { background: #111e31; border-color: #243650; }
+:root[data-theme='dark'] .mm-res-header h3 { color: #f1f6ff; }
+:root[data-theme='dark'] .mm-res-item span { color: #f1f6ff; }
+:root[data-theme='dark'] .mm-waitlist-card { background: #45351b; border-color: #675027; }
+:root[data-theme='dark'] .mm-waitlist-card.offered { background: #123b31; border-color: #205344; }
+:root[data-theme='dark'] .mm-waitlist-card h4 { color: #f1f6ff; }
+:root[data-theme='dark'] .mm-capacity-bar { background: #243650; }
+:root[data-theme='dark'] .mm-skill-tag { background: #16263e; border-color: #243650; color: #a7b5c9; }
+:root[data-theme='dark'] .mm-state-icon { background: #1b3556; }
+:root[data-theme='dark'] .mm-state strong { color: #f1f6ff; }
+:root[data-theme='dark'] .mm-my-page h1 { color: #f1f6ff; }
+
+/* ─── Responsive ────────────────────────────────────────────────────────────── */
+@media (max-width: 640px) {
+  .mm-hero { padding: 32px 20px; }
+  .mm-hero h1 { font-size: 30px; }
+  .mm-grid { grid-template-columns: 1fr; }
+  .mm-card-meta { grid-template-columns: 1fr 1fr; }
+  .mm-res-grid { grid-template-columns: 1fr 1fr; }
+  .mm-filters { gap: 8px; }
+  .mm-filters label { font-size: 8px; }
+  .mm-filters select { min-width: 100px; font-size: 11px; }
+}

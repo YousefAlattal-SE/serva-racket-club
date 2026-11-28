@@ -44,4 +44,30 @@ class ApiExceptionHandler {
     @ExceptionHandler(BookingNotFoundException::class)
     fun handleNotFound(e: BookingNotFoundException) =
         error(HttpStatus.NOT_FOUND, e.message ?: "Not found")
+
+    // ─── Matchmaking exceptions ────────────────────────────────────────────────
+
+    @ExceptionHandler(com.serva.booking.matchmaking.MatchNotFoundException::class)
+    fun handleMatchNotFound(e: com.serva.booking.matchmaking.MatchNotFoundException) =
+        error(HttpStatus.NOT_FOUND, e.message ?: "Not found")
+
+    @ExceptionHandler(com.serva.booking.matchmaking.MatchReservationNotFoundException::class)
+    fun handleReservationNotFound(e: com.serva.booking.matchmaking.MatchReservationNotFoundException) =
+        error(HttpStatus.NOT_FOUND, e.message ?: "Not found")
+
+    @ExceptionHandler(com.serva.booking.matchmaking.MatchFullException::class)
+    fun handleMatchFull(e: com.serva.booking.matchmaking.MatchFullException) =
+        error(HttpStatus.CONFLICT, e.message ?: "Match is full")
+
+    @ExceptionHandler(com.serva.booking.matchmaking.AlreadyReservedException::class)
+    fun handleAlreadyReserved(e: com.serva.booking.matchmaking.AlreadyReservedException) =
+        error(HttpStatus.CONFLICT, e.message ?: "Already reserved")
+
+    @ExceptionHandler(com.serva.booking.matchmaking.AlreadyOnWaitlistException::class)
+    fun handleAlreadyOnWaitlist(e: com.serva.booking.matchmaking.AlreadyOnWaitlistException) =
+        error(HttpStatus.CONFLICT, e.message ?: "Already on waitlist")
+
+    @ExceptionHandler(com.serva.booking.matchmaking.CancellationTooLateException::class)
+    fun handleCancellationTooLate(e: com.serva.booking.matchmaking.CancellationTooLateException) =
+        error(HttpStatus.BAD_REQUEST, e.message ?: "Cancellation deadline passed")
 }

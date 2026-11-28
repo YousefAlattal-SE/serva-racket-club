@@ -10,6 +10,7 @@ import './tennis-ball-bg.css'
 const NAV_ITEMS = [
     { to: '/courts', en: 'Courts', ar: 'الملاعب' },
     { to: '/pricing', en: 'Pricing', ar: 'الأسعار' },
+    { to: '/matchmaking', en: 'Matchmaking', ar: 'المباريات' },
     { to: '/membership', en: 'Membership', ar: 'العضوية' },
     { to: '/gallery', en: 'Gallery', ar: 'المعرض' },
     { to: '/contact', en: 'Contact', ar: 'تواصل معنا' },
@@ -51,7 +52,7 @@ function Brand({ onClick }) {
     )
 }
 
-function NavigationLinks({ locale, closeMenu = () => {}, isAdmin = false }) {
+function NavigationLinks({ locale, closeMenu = () => {}, user = null }) {
     return (
         <>
             {NAV_ITEMS.map((item) => (
@@ -59,12 +60,25 @@ function NavigationLinks({ locale, closeMenu = () => {}, isAdmin = false }) {
                     {locale === 'ar' ? item.ar : item.en}
                 </NavLink>
             ))}
-            <NavLink to="/bookings" onClick={closeMenu} className={({ isActive }) => isActive ? 'layout-nav-active' : undefined}>
-                {locale === 'ar' ? 'حجوزاتي' : 'My bookings'}
-            </NavLink>
-            {isAdmin && <NavLink to="/admin" onClick={closeMenu} className={({ isActive }) => isActive ? 'layout-nav-active' : undefined}>
-                {locale === 'ar' ? 'لوحة الإدارة' : 'Admin dashboard'}
-            </NavLink>}
+            {user ? (
+                <>
+                    <NavLink to="/bookings" onClick={closeMenu} className={({ isActive }) => isActive ? 'layout-nav-active' : undefined}>
+                        {locale === 'ar' ? 'حجوزاتي' : 'My bookings'}
+                    </NavLink>
+                    <NavLink to="/my-matchmaking" onClick={closeMenu} className={({ isActive }) => isActive ? 'layout-nav-active' : undefined}>
+                        {locale === 'ar' ? 'مبارياتي' : 'My matches'}
+                    </NavLink>
+                </>
+            ) : (
+                <>
+                    <NavLink to="/login" onClick={closeMenu} className={({ isActive }) => isActive ? 'layout-nav-active' : undefined}>
+                        {locale === 'ar' ? 'تسجيل الدخول' : 'Log in'}
+                    </NavLink>
+                    <NavLink to="/register" onClick={closeMenu} className={({ isActive }) => isActive ? 'layout-nav-active' : undefined}>
+                        {locale === 'ar' ? 'إنشاء حساب' : 'Sign up'}
+                    </NavLink>
+                </>
+            )}
         </>
     )
 }
@@ -102,7 +116,7 @@ export default function Layout() {
                     <Brand />
 
                     <nav className="desktop-nav" aria-label="Primary navigation">
-                        <NavigationLinks locale={locale} isAdmin={user?.role === 'admin'} />
+                        <NavigationLinks locale={locale} user={user} />
                     </nav>
 
                     <div className="nav-actions booking-nav-actions">
@@ -115,14 +129,14 @@ export default function Layout() {
                         <Link className="nav-book" to="/book">
                             {isArabic ? 'احجز ملعبًا' : 'Book a Court'} <Icon name="arrow" size={16} />
                         </Link>
-                        <div className="booking-nav-account">
-              <span className="booking-nav-user" title={user?.fullName || ''} aria-label={user?.fullName || 'Account'}>
-                {(user?.fullName || 'S').trim().charAt(0).toUpperCase()}
+                        {user && <div className="booking-nav-account">
+              <span className="booking-nav-user" title={user.fullName || ''} aria-label={user.fullName || 'Account'}>
+                {(user.fullName || 'S').trim().charAt(0).toUpperCase()}
               </span>
                             <button className="booking-nav-logout" type="button" onClick={logout} aria-label={isArabic ? 'تسجيل الخروج' : 'Log out'} title={isArabic ? 'تسجيل الخروج' : 'Log out'}>
                                 <Icon name="logout" size={16} />
                             </button>
-                        </div>
+                        </div>}
                         <button className="mobile-menu-btn icon-btn" type="button" onClick={() => setMenuOpen(true)} aria-label={isArabic ? 'فتح القائمة' : 'Open menu'}>
                             <Icon name="menu" size={19} />
                         </button>
@@ -149,15 +163,15 @@ export default function Layout() {
                                 </button>
                             </div>
                             <nav className="drawer-links" aria-label="Mobile navigation">
-                                <NavigationLinks locale={locale} closeMenu={() => setMenuOpen(false)} isAdmin={user?.role === 'admin'} />
+                                <NavigationLinks locale={locale} closeMenu={() => setMenuOpen(false)} user={user} />
                             </nav>
                             <Link className="drawer-book" to="/book" onClick={() => setMenuOpen(false)}>
                                 {isArabic ? 'احجز ملعبًا' : 'Book a Court'} <Icon name="arrow" size={17} />
                             </Link>
-                            <div className="drawer-meta booking-drawer-meta">
-                                <span>{user?.fullName}</span>
+                            {user && <div className="drawer-meta booking-drawer-meta">
+                                <span>{user.fullName}</span>
                                 <button type="button" onClick={logout}>{isArabic ? 'تسجيل الخروج' : 'Log out'} <Icon name="logout" size={14} /></button>
-                            </div>
+                            </div>}
                         </motion.aside>
                     </motion.div>
                 )}

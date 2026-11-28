@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#080a0b" />
+    <meta name="description" content="Serva Racket Club — premium padel, tennis and pickleball in Amman, Jordan. Open daily until 2 AM." />
+    <meta property="og:title" content="SERVA Racket Club — Amman" />
+    <meta property="og:description" content="Premium racket sports in Amman. 4 padel courts, 2 tennis courts, 1 pickleball court. Open until 2 AM." />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://servaclub.com" />
+    <link rel="icon" type="image/png" href="/serva-logo-mark.png">
+    <title>SERVA Racket Club — Amman</title>
+    <!--
+      Inline theme initialiser: runs synchronously before React mounts so
+      the page is never briefly rendered in the wrong colour scheme.
+      Reads 'serva-theme-v2' from localStorage (same key the app uses).
+    -->
+    <script>
+      (function () {
+        try {
+          var t = localStorage.getItem('serva-theme-v2') || 'light';
+          document.documentElement.dataset.theme = t;
+          // Adjust theme-color meta for browser chrome
+          var mc = document.querySelector('meta[name="theme-color"]');
+          if (mc) mc.content = t === 'dark' ? '#0d1424' : '#f4f8fc';
+        } catch (e) {}
+      })();
+    </script>
+    <script type="module" crossorigin src="/assets/index-CUPVMOfF.js"></script>
+    <link rel="stylesheet" crossorigin href="/assets/index-C6C08e7f.css">
+  </head>
+  <body>
+    <div id="root"></div>
+  </body>
+</html>

@@ -54,6 +54,11 @@ class BookingService(
         // Friendly check first; the database exclusion constraint is the safety net for simultaneous clicks
         if (bookings.countOverlapping(court.id, start, end, BookingStatus.cancelled) > 0) throw SlotTakenException()
 
+        // Also prevent booking a slot that overlaps a published match
+        if (bookings.countOverlappingMatches(court.id, start, end, com.serva.booking.matchmaking.MatchStatus.published) > 0) {
+            throw SlotTakenException()
+        }
+
         val saved = try {
             bookings.saveAndFlush(
                 Booking(

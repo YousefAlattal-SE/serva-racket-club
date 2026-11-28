@@ -85,6 +85,8 @@ export default function Home() {
   const [galleryOpen, setGalleryOpen] = useState(null)
   const [testimonial, setTestimonial] = useState(0)
   const [submitted, setSubmitted] = useState(false)
+  const [contactSubmitting, setContactSubmitting] = useState(false)
+  const [contactError, setContactError] = useState('')
   const [scrolled, setScrolled] = useState(false)
   const [booking, setBooking] = useState({ sport: 'padel', date: '', time: '19:00' })
   const { scrollY } = useScroll()
@@ -134,9 +136,31 @@ export default function Home() {
     window.location.href = `/book?${params.toString()}`
   }
 
-  function handleContact(e) {
+  async function handleContact(e) {
     e.preventDefault()
-    setSubmitted(true)
+    setContactSubmitting(true)
+    setContactError('')
+    setSubmitted(false)
+    const form = e.currentTarget
+    const fields = new FormData(form)
+    const payload = {
+      name: String(fields.get('name') || '').trim(),
+      phone: String(fields.get('phone') || '').trim(),
+      sport: String(fields.get('sport') || 'padel').trim().toLowerCase(),
+      preferredTime: String(fields.get('preferredTime') || '').trim(),
+      message: String(fields.get('message') || '').trim(),
+    }
+    try {
+      await api.post('/contact-messages', payload)
+      form.reset()
+      setSubmitted(true)
+    } catch (err) {
+      setContactError(locale === 'ar'
+          ? (err.response?.data?.detail || err.response?.data?.message || err.response?.data?.error || 'تعذر إرسال الرسالة. يرجى المحاولة مرة أخرى.')
+          : (err.response?.data?.detail || err.response?.data?.message || err.response?.data?.error || 'We could not send your message. Please try again.'))
+    } finally {
+      setContactSubmitting(false)
+    }
   }
 
   const price = livePricing?.[pricingSport] || C.pricing[pricingSport]
@@ -210,6 +234,30 @@ export default function Home() {
             <div className="court-grid">{C.courts.map((court, i) => <Reveal key={court.key} delay={i * 0.08}><article className="court-card"><div className="court-image-wrap"><img src={court.image} alt={`${T(locale, court.label)} court at Serva`} loading="lazy" /><div className="court-image-overlay" /><span className="court-count">0{court.count} {locale === 'en' ? 'COURTS' : 'ملاعب'}</span></div><div className="court-body"><div className="eyebrow-line">{T(locale, court.label)}</div><h3>{T(locale, court.title).split('\n').map((l) => <span key={l}>{l}</span>)}</h3><p>{T(locale, court.description)}</p><div className="feature-list">{T(locale, court.features).map((f) => <span key={f}>{f}</span>)}</div><Link className="text-link" to={`/book?sport=${court.key}`}>{locale === 'en' ? 'Book now' : 'احجز الآن'} <Icon name="arrow" size={16} /></Link></div></article></Reveal>)}</div>
           </section>
 
+          <section className="section matchmaking-section" id="matchmaking">
+            <div className="shell matchmaking-layout">
+              <Reveal className="matchmaking-intro">
+                <div className="kicker">{locale === 'en' ? 'SERVA MATCHMAKING' : 'المباريات في سيرفا'}</div>
+                <h2>{locale === 'en' ? <>Your next game.<br /><span>Your next team.</span></> : <>مباراتك القادمة.<br /><span>وفريقك الجديد.</span></>}</h2>
+                <p>{locale === 'en'
+                    ? 'Want to play but do not have a full group? Join an upcoming Padel, Tennis, or Pickleball match, reserve your spot, and meet players at your level.'
+                    : 'حاب تلعب وما عندك مجموعة كاملة؟ انضم إلى مباراة بادل أو تنس أو بيكلبول، واحجز مكانك وتعرّف على لاعبين بمستواك.'}</p>
+                <div className="matchmaking-benefits">
+                  <span><i>01</i>{locale === 'en' ? 'Browse upcoming matches' : 'تصفّح المباريات القادمة'}</span>
+                  <span><i>02</i>{locale === 'en' ? 'Reserve an individual spot' : 'احجز مكانك بشكل فردي'}</span>
+                  <span><i>03</i>{locale === 'en' ? 'Pay in person at the club' : 'ادفع عند وصولك للنادي'}</span>
+                </div>
+                <Link className="btn btn-accent" to="/matchmaking">{locale === 'en' ? 'Find a Match' : 'ابحث عن مباراة'} <Icon name="arrow" size={17} /></Link>
+              </Reveal>
+              <div className="matchmaking-sport-grid">
+                <Reveal delay={0.05}><article className="matchmaking-sport-card sport-padel-card"><span className="matchmaking-sport-symbol">P</span><div><small>{locale === 'en' ? 'RACKET SPORT' : 'رياضة راكيت'}</small><h3>Padel</h3><p>{locale === 'en' ? 'Find a doubles game and fill the open spots.' : 'اعثر على مباراة زوجية وأكمل الأماكن المتاحة.'}</p></div><Link to="/matchmaking" aria-label={locale === 'en' ? 'Find Padel matches' : 'ابحث عن مباريات بادل'}>↗</Link></article></Reveal>
+                <Reveal delay={0.1}><article className="matchmaking-sport-card sport-tennis-card"><span className="matchmaking-sport-symbol">T</span><div><small>{locale === 'en' ? 'RACKET SPORT' : 'رياضة راكيت'}</small><h3>{locale === 'en' ? 'Tennis' : 'تنس'}</h3><p>{locale === 'en' ? 'Play a friendly set with a new partner.' : 'العب مجموعة ودية مع لاعب جديد.'}</p></div><Link to="/matchmaking" aria-label={locale === 'en' ? 'Find Tennis matches' : 'ابحث عن مباريات تنس'}>↗</Link></article></Reveal>
+                <Reveal delay={0.15}><article className="matchmaking-sport-card sport-pickleball-card"><span className="matchmaking-sport-symbol">PB</span><div><small>{locale === 'en' ? 'RACKET SPORT' : 'رياضة راكيت'}</small><h3>Pickleball</h3><p>{locale === 'en' ? 'Join an easygoing game, whether you are new or experienced.' : 'انضم إلى مباراة ممتعة سواء كنت مبتدئًا أو محترفًا.'}</p></div><Link to="/matchmaking" aria-label={locale === 'en' ? 'Find Pickleball matches' : 'ابحث عن مباريات بيكلبول'}>↗</Link></article></Reveal>
+                <div className="matchmaking-note"><Icon name="check" size={17} /><span>{locale === 'en' ? 'No need to organize a full team. See the available spots before you join.' : 'لا تحتاج إلى تنظيم فريق كامل؛ شاهد الأماكن المتاحة قبل الانضمام.'}</span></div>
+              </div>
+            </div>
+          </section>
+
           <section className="section section-dark" id="booking">
             <div className="shell"><SectionHeading locale={locale} eyebrow={{ en: 'Simple by design', ar: 'بساطة في التصميم' }} title={{ en: 'Book it in\nfour simple steps.', ar: 'احجزها في\nأربع خطوات بسيطة.' }} body={{ en: 'Flexible durations from 1 hour to a full day. Book up to 7 days ahead or lock in a weekly recurring slot.', ar: 'مدد مرنة من ساعة واحدة وحتى يوم كامل. احجز حتى 7 أيام مسبقًا أو ثبّت موعدًا أسبوعيًا متكررًا.' }} /></div>
             <div className="shell steps-grid">{C.bookingSteps.map((step, i) => <Reveal key={step.number} delay={i * 0.06}><div className="step"><span className="step-no">{step.number}</span><div><h3>{locale === 'en' ? step.enTitle : step.arTitle}</h3><p>{T(locale, step)}</p></div><span className="step-arrow">↗</span></div></Reveal>)}</div>
@@ -268,8 +316,8 @@ export default function Home() {
           </section>
 
           <section className="section location-section" id="contact">
-            <div className="shell location-grid"><div><SectionHeading locale={locale} eyebrow={{ en: 'Find us', ar: 'تفضل بزيارتنا' }} title={{ en: 'Dahyet Al-Nakheel,\nAmman.', ar: 'ضاحية النخيل،\nعمّان.' }} body={{ en: C.contact.address, ar: 'شارع عثمان نصيف، ضاحية النخيل، عمّان، الأردن' }} /><div className="contact-lines"><a href="tel:+962799086077"><Icon name="phone" size={17} />{C.contact.phone}</a><a href="https://servaclub.com" target="_blank" rel="noreferrer"><span className="web-dot">↗</span>{C.contact.website}</a><div><Icon name="clock" size={17} />{C.contact.hours}</div></div><div className="location-actions"><a className="btn btn-accent" href="https://maps.google.com/?q=Othman+Naseef+Street+Dahyet+Al-Nakheel+Amman+Jordan" target="_blank" rel="noreferrer">{locale === 'en' ? 'Get Directions' : 'الاتجاهات'} <Icon name="arrow" size={16} /></a><a className="btn btn-ghost" href={`https://wa.me/962${C.contact.whatsapp.slice(1)}`} target="_blank" rel="noreferrer"><Icon name="whatsapp" size={17} /> WhatsApp</a></div></div><div className="map-card"><div className="map-gridlines" /><div className="map-pin"><span><Icon name="pin" size={24} /></span><strong>SERVA</strong><small>AMMAN, JORDAN</small></div><div className="map-label">{locale === 'en' ? 'Map placeholder · connect your map embed here' : 'خريطة مؤقتة · اربط الخريطة هنا'}</div></div></div>
-            <div className="shell contact-form-wrap"><div className="contact-form-intro"><div className="kicker">{locale === 'en' ? 'CONTACT' : 'تواصل'}</div><h3>{locale === 'en' ? 'Have a question?\nSend a note.' : 'عندك سؤال؟\nأرسل لنا رسالة.'}</h3></div><form className="contact-form video-contact-form" onSubmit={handleContact}><label><span>Name</span><input required placeholder="Your full name" /></label><label><span>Phone</span><input required type="tel" placeholder="07 9908 6077" /></label><div className="two-fields"><label><span>Sport</span><select defaultValue="Padel"><option>Padel</option><option>Tennis</option><option>Pickleball</option></select></label><label><span>Preferred time</span><input placeholder="e.g. Fri 9 PM" /></label></div><label className="full"><span>Message</span><textarea required rows="5" placeholder="How many players, and what can we help with?" /></label><div className="form-actions"><button className="btn btn-accent" type="submit">{submitted ? 'Message Sent' : 'Send Message'} <Icon name="arrow" size={17} /></button><span>We reply within a few hours.</span></div></form></div>
+            <div className="shell location-grid"><div><SectionHeading locale={locale} eyebrow={{ en: 'Find us', ar: 'تفضل بزيارتنا' }} title={{ en: 'Dahyet Al-Nakheel,\nAmman.', ar: 'ضاحية النخيل،\nعمّان.' }} body={{ en: C.contact.address, ar: 'شارع عثمان نصيف، ضاحية النخيل، عمّان، الأردن' }} /><div className="contact-lines"><a href="tel:+962799086077"><Icon name="phone" size={17} />{C.contact.phone}</a><a href="https://servaclub.com" target="_blank" rel="noreferrer"><span className="web-dot">↗</span>{C.contact.website}</a><div><Icon name="clock" size={17} />{C.contact.hours}</div></div><div className="location-actions"><a className="btn btn-accent" href="https://www.google.com/maps/search/?api=1&query=SERVA+Racket+Club+Othman+Naseef+Street+Dahyet+Al-Nakheel+Amman+Jordan" target="_blank" rel="noreferrer">{locale === 'en' ? 'Get Directions' : 'الاتجاهات'} <Icon name="arrow" size={16} /></a><a className="btn btn-ghost" href={`https://wa.me/962${C.contact.whatsapp.slice(1)}`} target="_blank" rel="noreferrer"><Icon name="whatsapp" size={17} /> WhatsApp</a></div></div><div className="map-card google-map-card"><iframe title={locale === 'en' ? 'SERVA Racket Club location on Google Maps' : 'موقع نادي سيرفا على خرائط جوجل'} src="https://www.google.com/maps?q=SERVA+Racket+Club+Othman+Naseef+Street+Dahyet+Al-Nakheel+Amman+Jordan&output=embed" loading="lazy" referrerPolicy="no-referrer-when-downgrade" allowFullScreen /><a className="map-open-link" href="https://www.google.com/maps/search/?api=1&query=SERVA+Racket+Club+Othman+Naseef+Street+Dahyet+Al-Nakheel+Amman+Jordan" target="_blank" rel="noreferrer">{locale === 'en' ? 'Open in Google Maps ↗' : 'افتح في خرائط جوجل ↗'}</a></div></div>
+            <div className="shell contact-form-wrap"><div className="contact-form-intro"><div className="kicker">{locale === 'en' ? 'CONTACT' : 'تواصل'}</div><h3>{locale === 'en' ? 'Have a question?\nSend a note.' : 'عندك سؤال؟\nأرسل لنا رسالة.'}</h3><p>{locale === 'en' ? 'Send your note to the SERVA team. Your message will be saved in the admin dashboard.' : 'أرسل رسالتك إلى فريق سيرفا، وستُحفظ لتظهر في لوحة الإدارة.'}</p></div><form className="contact-form video-contact-form" onSubmit={handleContact}><label><span>{locale === 'en' ? 'Name' : 'الاسم'}</span><input name="name" required minLength="2" maxLength="120" autoComplete="name" placeholder={locale === 'en' ? 'Your full name' : 'اسمك الكامل'} /></label><label><span>{locale === 'en' ? 'Phone' : 'رقم الهاتف'}</span><input name="phone" required type="tel" maxLength="40" autoComplete="tel" placeholder={locale === 'en' ? '07 9908 6077' : '07 9908 6077'} /></label><div className="two-fields"><label><span>{locale === 'en' ? 'Sport' : 'الرياضة'}</span><select name="sport" defaultValue="padel"><option value="padel">Padel</option><option value="tennis">Tennis</option><option value="pickleball">Pickleball</option></select></label><label><span>{locale === 'en' ? 'Preferred time' : 'الوقت المفضل'}</span><input name="preferredTime" maxLength="120" placeholder={locale === 'en' ? 'e.g. Fri 9 PM' : 'مثال: الجمعة الساعة 9 مساءً'} /></label></div><label className="full"><span>{locale === 'en' ? 'Message / Notes' : 'الرسالة / الملاحظات'}</span><textarea name="message" required minLength="5" maxLength="3000" rows="5" placeholder={locale === 'en' ? 'How many players, and what can we help with?' : 'كم عدد اللاعبين؟ وكيف يمكننا مساعدتك؟'} /></label>{contactError && <div className="contact-feedback error" role="alert">{contactError}</div>}{submitted && <div className="contact-feedback success" role="status">{locale === 'en' ? 'Your message was sent successfully. The SERVA team will follow up soon.' : 'تم إرسال رسالتك بنجاح. سيتواصل معك فريق سيرفا قريبًا.'}</div>}<div className="form-actions"><button className="btn btn-accent" type="submit" disabled={contactSubmitting}>{contactSubmitting ? (locale === 'en' ? 'Sending…' : 'جارٍ الإرسال…') : submitted ? (locale === 'en' ? 'Message Sent' : 'تم الإرسال') : (locale === 'en' ? 'Send Message' : 'إرسال الرسالة')} <Icon name="arrow" size={17} /></button><span>{locale === 'en' ? 'We reply within a few hours.' : 'نرد خلال بضع ساعات.'}</span></div></form></div>
           </section>
 
           <section className="final-cta shell"><div className="final-card"><div><div className="kicker">{locale === 'en' ? 'YOUR NEXT SESSION' : 'جلستك القادمة'}</div><h2>{locale === 'en' ? <>Ready to play? <span>The court is waiting.</span></> : <>جاهز للعب؟ <span>الملعب بانتظارك.</span></>}</h2><p>{locale === 'en' ? 'Seven courts. Three sports. Zero excuses.' : 'سبعة ملاعب. ثلاث رياضات. لا أعذار.'}</p></div><Link className="btn btn-dark" to="/book">{T(locale, C.hero.primary)} <Icon name="arrow" size={18} /></Link></div></section>

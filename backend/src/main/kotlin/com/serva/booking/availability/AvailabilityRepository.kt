@@ -35,13 +35,17 @@ class AvailabilityRepository(private val jdbc: JdbcTemplate) {
             },
         )
 
-    /** Active (not cancelled) bookings that overlap the window [from, to). */
+    /** Active (not cancelled) bookings AND published matches that overlap the window [from, to). */
     fun bookedRanges(from: Instant, to: Instant): List<BookedRange> =
         jdbc.query(
             """
             SELECT court_id, starts_at, ends_at
             FROM bookings
             WHERE status <> 'cancelled' AND starts_at < ? AND ends_at > ?
+            UNION ALL
+            SELECT court_id, starts_at, ends_at
+            FROM matches
+            WHERE status = 'published' AND starts_at < ? AND ends_at > ?
             """.trimIndent(),
             RowMapper<BookedRange> { rs, _ ->
                 BookedRange(
@@ -50,6 +54,8 @@ class AvailabilityRepository(private val jdbc: JdbcTemplate) {
                     rs.getObject("ends_at", OffsetDateTime::class.java).toInstant(),
                 )
             },
+            to.atOffset(ZoneOffset.UTC),
+            from.atOffset(ZoneOffset.UTC),
             to.atOffset(ZoneOffset.UTC),
             from.atOffset(ZoneOffset.UTC),
         )

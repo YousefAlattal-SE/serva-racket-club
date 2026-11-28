@@ -9,13 +9,15 @@ const LINKS = [
   { to: '/admin', key: 'overview', icon: 'grid', end: true },
   { to: '/admin/bookings', key: 'bookings', icon: 'calendar' },
   { to: '/admin/courts', key: 'courts', icon: 'court' },
+  { to: '/admin/matchmaking', key: 'matchmaking', icon: 'trophy' },
+  { to: '/admin/messages', key: 'messages', icon: 'message' },
   { to: '/admin/pricing', key: 'pricing', icon: 'tag' },
   { to: '/admin/customers', key: 'customers', icon: 'users' },
 ]
 
 const LABELS = {
-  en: { overview: 'Overview', bookings: 'Bookings', courts: 'Courts & availability', pricing: 'Pricing', customers: 'Customers', workspace: 'CLUB MANAGEMENT', admin: 'Administrator', publicSite: 'View public site', language: 'العربية', theme: 'Toggle theme', logout: 'Log out', loggedIn: 'SIGNED IN AS', mobileMenu: 'Toggle navigation' },
-  ar: { overview: 'نظرة عامة', bookings: 'الحجوزات', courts: 'الملاعب والتوافر', pricing: 'الأسعار', customers: 'العملاء', workspace: 'إدارة النادي', admin: 'مدير النظام', publicSite: 'عرض الموقع', language: 'English', theme: 'تغيير المظهر', logout: 'تسجيل الخروج', loggedIn: 'تم تسجيل الدخول باسم', mobileMenu: 'فتح القائمة' },
+  en: { overview: 'Overview', bookings: 'Bookings', courts: 'Courts & availability', matchmaking: 'Matchmaking', messages: 'Contact messages', pricing: 'Pricing', customers: 'Customers', workspace: 'CLUB MANAGEMENT', admin: 'Administrator', publicSite: 'View public site', language: 'العربية', theme: 'Toggle theme', logout: 'Log out', loggedIn: 'SIGNED IN AS', mobileMenu: 'Toggle navigation' },
+  ar: { overview: 'نظرة عامة', bookings: 'الحجوزات', courts: 'الملاعب والتوافر', matchmaking: 'المباريات', messages: 'رسائل التواصل', pricing: 'الأسعار', customers: 'العملاء', workspace: 'إدارة النادي', admin: 'مدير النظام', publicSite: 'عرض الموقع', language: 'English', theme: 'تغيير المظهر', logout: 'تسجيل الخروج', loggedIn: 'تم تسجيل الدخول باسم', mobileMenu: 'فتح القائمة' },
 }
 
 function Icon({ name, size = 18 }) {
@@ -25,6 +27,8 @@ function Icon({ name, size = 18 }) {
     court: <><rect x="3" y="3" width="18" height="18" rx="1" /><path d="M12 3v18M3 12h18M8 3v18M16 3v18" /></>,
     tag: <><path d="M20 13 13 20 3 10V3h7z" /><circle cx="7.5" cy="7.5" r="1" /></>,
     users: <><path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" /><circle cx="10" cy="7" r="4" /><path d="M20 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" /></>,
+    message: <><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5 9 9 0 0 1-4-.9L3 21l1.9-4.5A8.5 8.5 0 1 1 21 11.5Z"/><path d="M8 11h8M8 15h5"/></>,
+    trophy: <><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22M18 2H6v7a6 6 0 0 0 12 0V2Z"/></>,
     arrow: <><path d="M7 17 17 7M7 7h10v10" /></>,
     moon: <path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5 8.5 8.5 0 1 0 20.5 14.2Z" />,
     sun: <><circle cx="12" cy="12" r="4" /><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42" /></>,
@@ -66,48 +70,48 @@ export default function AdminLayout() {
   }
 
   return (
-    <AdminLocaleContext.Provider value={locale}>
-      <div className={`admin-root ${isArabic ? 'admin-rtl' : ''}`}>
-        <aside className={`admin-sidebar ${mobileOpen ? 'is-open' : ''}`}>
-          <Link className="admin-brand" to="/admin" aria-label="SERVA admin home" onClick={() => setMobileOpen(false)}>
-            <span className="admin-brand-mark"><img src={servaLogo} alt="" /></span>
-            <span className="admin-brand-copy"><strong>SERVA</strong><small>RACKET CLUB</small></span>
-          </Link>
-          <div className="admin-workspace-label">{copy.workspace}</div>
-          <nav className="admin-side-nav" aria-label={copy.workspace}>
-            {LINKS.map((item) => (
-              <NavLink key={item.to} to={item.to} end={item.end} onClick={() => setMobileOpen(false)} className={({ isActive }) => `admin-nav-link ${isActive ? 'active' : ''}`}>
-                <Icon name={item.icon} size={18} /><span>{copy[item.key]}</span>{item.key === 'overview' && <i />}
-              </NavLink>
-            ))}
-          </nav>
-          <div className="admin-sidebar-bottom">
-            <div className="admin-live-indicator"><span /> <div><strong>{isArabic ? 'النظام متصل' : 'System operational'}</strong><small>{isArabic ? 'تحديثات مباشرة' : 'Booking API connected'}</small></div></div>
-            <Link className="admin-public-link" to="/"><Icon name="arrow" size={16} />{copy.publicSite}</Link>
-            <div className="admin-sidebar-user">
-              <span className="admin-avatar">{(user?.fullName || 'S').trim().slice(0, 1).toUpperCase()}</span>
-              <span className="admin-user-details"><strong>{user?.fullName || copy.admin}</strong><small>{copy.admin}</small></span>
-              <button type="button" onClick={signOut} aria-label={copy.logout} title={copy.logout}><Icon name="logout" size={17} /></button>
+      <AdminLocaleContext.Provider value={locale}>
+        <div className={`admin-root ${isArabic ? 'admin-rtl' : ''}`}>
+          <aside className={`admin-sidebar ${mobileOpen ? 'is-open' : ''}`}>
+            <Link className="admin-brand" to="/admin" aria-label="SERVA admin home" onClick={() => setMobileOpen(false)}>
+              <span className="admin-brand-mark"><img src={servaLogo} alt="" /></span>
+              <span className="admin-brand-copy"><strong>SERVA</strong><small>RACKET CLUB</small></span>
+            </Link>
+            <div className="admin-workspace-label">{copy.workspace}</div>
+            <nav className="admin-side-nav" aria-label={copy.workspace}>
+              {LINKS.map((item) => (
+                  <NavLink key={item.to} to={item.to} end={item.end} onClick={() => setMobileOpen(false)} className={({ isActive }) => `admin-nav-link ${isActive ? 'active' : ''}`}>
+                    <Icon name={item.icon} size={18} /><span>{copy[item.key]}</span>{item.key === 'overview' && <i />}
+                  </NavLink>
+              ))}
+            </nav>
+            <div className="admin-sidebar-bottom">
+              <div className="admin-live-indicator"><span /> <div><strong>{isArabic ? 'النظام متصل' : 'System operational'}</strong><small>{isArabic ? 'تحديثات مباشرة' : 'Booking API connected'}</small></div></div>
+              <Link className="admin-public-link" to="/"><Icon name="arrow" size={16} />{copy.publicSite}</Link>
+              <div className="admin-sidebar-user">
+                <span className="admin-avatar">{(user?.fullName || 'S').trim().slice(0, 1).toUpperCase()}</span>
+                <span className="admin-user-details"><strong>{user?.fullName || copy.admin}</strong><small>{copy.admin}</small></span>
+                <button type="button" onClick={signOut} aria-label={copy.logout} title={copy.logout}><Icon name="logout" size={17} /></button>
+              </div>
             </div>
-          </div>
-        </aside>
+          </aside>
 
-        {mobileOpen && <button className="admin-mobile-overlay" onClick={() => setMobileOpen(false)} aria-label={isArabic ? 'إغلاق القائمة' : 'Close menu'} />}
+          {mobileOpen && <button className="admin-mobile-overlay" onClick={() => setMobileOpen(false)} aria-label={isArabic ? 'إغلاق القائمة' : 'Close menu'} />}
 
-        <section className="admin-main-shell">
-          <header className="admin-topbar">
-            <button type="button" className="admin-mobile-trigger" onClick={() => setMobileOpen((value) => !value)} aria-label={copy.mobileMenu}><Icon name={mobileOpen ? 'close' : 'menu'} /></button>
-            <div className="admin-breadcrumb"><span>{isArabic ? 'سيرفا' : 'SERVA'}</span><b>/</b><strong>{copy.workspace}</strong></div>
-            <div className="admin-top-actions">
-              <span className="admin-date-chip">{now}</span>
-              <button type="button" className="admin-icon-button" onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')} aria-label={copy.theme} title={copy.theme}><Icon name={theme === 'dark' ? 'sun' : 'moon'} /></button>
-              <button type="button" className="admin-language-button" onClick={() => setLocale(isArabic ? 'en' : 'ar')}>{copy.language}</button>
-            </div>
-          </header>
-          <main className="admin-content"><Outlet /></main>
-          <footer className="admin-footer"><span>© {new Date().getFullYear()} SERVA Racket Club</span><span>{isArabic ? 'إدارة النادي' : 'Club operations'}</span></footer>
-        </section>
-      </div>
-    </AdminLocaleContext.Provider>
+          <section className="admin-main-shell">
+            <header className="admin-topbar">
+              <button type="button" className="admin-mobile-trigger" onClick={() => setMobileOpen((value) => !value)} aria-label={copy.mobileMenu}><Icon name={mobileOpen ? 'close' : 'menu'} /></button>
+              <div className="admin-breadcrumb"><span>{isArabic ? 'سيرفا' : 'SERVA'}</span><b>/</b><strong>{copy.workspace}</strong></div>
+              <div className="admin-top-actions">
+                <span className="admin-date-chip">{now}</span>
+                <button type="button" className="admin-icon-button" onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')} aria-label={copy.theme} title={copy.theme}><Icon name={theme === 'dark' ? 'sun' : 'moon'} /></button>
+                <button type="button" className="admin-language-button" onClick={() => setLocale(isArabic ? 'en' : 'ar')}>{copy.language}</button>
+              </div>
+            </header>
+            <main className="admin-content"><Outlet /></main>
+            <footer className="admin-footer"><span>© {new Date().getFullYear()} SERVA Racket Club</span><span>{isArabic ? 'إدارة النادي' : 'Club operations'}</span></footer>
+          </section>
+        </div>
+      </AdminLocaleContext.Provider>
   )
 }

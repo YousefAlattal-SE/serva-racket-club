@@ -165,7 +165,7 @@ function BookingCard({ booking, locale, copy, onCancel, cancellingId }) {
                     <div className="mb-booking-eyebrow">
                         <span>{sportName}</span>
                     </div>
-                    <h3>{formatCourtName(booking.courtName, locale, copy)}</h3>
+                    <h3>{courtName}</h3>
                     <p className="mb-booking-time">
                         <span className="mb-meta-icon" aria-hidden="true">◷</span>
                         <span>{startTime}</span>
@@ -219,6 +219,7 @@ export default function MyBookings() {
     const [error, setError] = useState('')
     const [loading, setLoading] = useState(true)
     const [cancellingId, setCancellingId] = useState(null)
+    const [now] = useState(() => Date.now())
     const copy = COPY[locale]
     const isArabic = locale === 'ar'
 
@@ -253,6 +254,8 @@ export default function MyBookings() {
         }
     }, [])
 
+    // Fetch current bookings once the page mounts.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     useEffect(() => { load() }, [load])
 
     async function cancel(booking) {
@@ -289,7 +292,6 @@ export default function MyBookings() {
         )
     }
 
-    const now = Date.now()
     const upcoming = bookings
         .filter((booking) => booking.status === 'confirmed' && new Date(booking.endsAt).getTime() > now)
         .sort((a, b) => new Date(a.startsAt).getTime() - new Date(b.startsAt).getTime())

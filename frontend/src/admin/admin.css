@@ -335,3 +335,26 @@
 @media (prefers-reduced-motion: reduce) {
   .admin-root *, .admin-root *::before, .admin-root *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
+
+
+/* Contact messages */
+.admin-contact-messages-panel { overflow: hidden; }
+.admin-contact-message-list { display: grid; gap: 12px; padding: 0 19px 19px; }
+.admin-contact-message-card { min-width: 0; padding: 17px; border: 1px solid var(--ad-line); border-radius: 14px; background: var(--ad-card); }
+.admin-contact-message-card.is-new { border-inline-start: 3px solid var(--ad-blue); background: color-mix(in srgb, var(--ad-blue-soft) 32%, var(--ad-card)); }
+.admin-contact-message-heading, .admin-contact-message-heading > div { display: flex; align-items: center; gap: 11px; }
+.admin-contact-message-heading { justify-content: space-between; gap: 15px; }
+.admin-contact-message-heading > div { min-width: 0; }
+.admin-contact-message-heading > div > div { display: flex; min-width: 0; flex-direction: column; gap: 4px; }
+.admin-contact-message-heading strong { font-size: 12px; overflow-wrap: anywhere; }
+.admin-contact-message-heading small { color: var(--ad-muted); font-size: 9px; }
+.admin-contact-message-avatar { display: grid; place-items: center; width: 38px; height: 38px; flex: 0 0 auto; border-radius: 12px; background: var(--ad-blue-soft); color: var(--ad-blue); font-size: 13px; font-weight: 900; }
+.admin-contact-message-meta { display: flex; flex-wrap: wrap; gap: 9px 20px; margin-top: 15px; color: var(--ad-muted); font-size: 10px; }
+.admin-contact-message-meta b { color: var(--ad-ink); }
+.admin-contact-message-body { margin: 15px 0; padding: 13px 14px; border: 1px solid var(--ad-line); border-radius: 10px; background: var(--ad-card-alt); color: var(--ad-ink); font-size: 11px; line-height: 1.75; white-space: pre-wrap; overflow-wrap: anywhere; }
+.admin-contact-message-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.admin-contact-message-actions a { text-decoration: none; }
+.admin-contact-message-actions .admin-button { min-height: 32px; padding: 7px 10px; font-size: 9px; }
+.admin-button.danger { color: #bb3d48; border: 1px solid #f2c8cc; background: #fff3f4; }
+:root[data-theme='dark'] .admin-button.danger { color: #ffabb2; border-color: #65333b; background: #382127; }
+@media (max-width: 680px) { .admin-contact-message-list { padding-inline: 12px; } .admin-contact-message-card { padding: 13px; } .admin-contact-message-heading { align-items: flex-start; } .admin-contact-message-actions .admin-button { flex: 1 1 auto; justify-content: center; } }

@@ -150,6 +150,7 @@ function shadeHex(hex, amount) {
 
 export default function TennisBallBackground({ className = '' }) {
   const canvasRef = useRef(null)
+  const animateRef = useRef(null)
   const stateRef  = useRef({
     balls:   [],
     rafId:   null,
@@ -212,8 +213,12 @@ export default function TennisBallBackground({ className = '' }) {
 
     ctx.globalAlpha = 1
     state.frame++
-    state.rafId = requestAnimationFrame(animate)
+    state.rafId = requestAnimationFrame(() => animateRef.current?.())
   }, [])
+
+  useEffect(() => {
+    animateRef.current = animate
+  }, [animate])
 
   useEffect(() => {
     const canvas = canvasRef.current
