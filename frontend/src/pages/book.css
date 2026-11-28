@@ -124,3 +124,11 @@
 }
 
 .book__foot { text-align: center; }
+
+/* New day or sport: the grid fades in (opacity only: it is data, it should not move) */
+@keyframes grid-in { from { opacity: 0; } }
+.slots { animation: grid-in var(--dur-fast) var(--ease-out) both; }
+@media (max-width: 480px) {
+  .dock__actions { grid-template-columns: 1fr; }
+  .dock__actions .btn--ghost { min-height: 2.25rem; }
+}
