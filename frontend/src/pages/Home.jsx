@@ -8,13 +8,13 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { addDays, format } from 'date-fns'
-import { toast } from 'sonner'
 import { SERVA_CONTENT as C } from '../content'
 import api from '../api'
 import { ActionBar, Arrow, SiteFooter, SiteHeader } from '../site/SiteChrome'
 import { MAP_URL, PHONE_HREF, WHATSAPP_HREF } from '../site/links'
 import { pick, usePreferences } from '../site/preferences'
 import Icon from '../ui/Icon'
+import ContactForm from '../site/ContactForm'
 import './home.css'
 
 const SPORTS = ['padel', 'tennis', 'pickleball']
@@ -95,17 +95,6 @@ const T = {
   parking: { en: 'Free parking at the entrance', ar: 'مواقف مجانية عند المدخل' },
   rackets: { en: 'Rackets for hire at reception', ar: 'مضارب للإيجار في الاستقبال' },
   askTitle: { en: 'Questions before you play', ar: 'أسئلة قبل اللعب' },
-  formTitle: { en: 'Send the team a note', ar: 'أرسل رسالة إلى الفريق' },
-  name: { en: 'Name', ar: 'الاسم' },
-  phone: { en: 'Phone', ar: 'رقم الهاتف' },
-  preferred: { en: 'Preferred day and time', ar: 'اليوم والوقت المفضلان' },
-  preferredHint: { en: 'Optional, for example “Thursdays after 8 PM”.', ar: 'اختياري، مثل «أيام الخميس بعد 8 مساءً».' },
-  message: { en: 'Message', ar: 'الرسالة' },
-  send: { en: 'Send message', ar: 'أرسل الرسالة' },
-  sending: { en: 'Sending…', ar: 'جارٍ الإرسال…' },
-  sent: { en: 'Message sent', ar: 'تم إرسال الرسالة' },
-  sentBody: { en: 'The SERVA team usually replies within a few hours.', ar: 'يرد فريق سيرفا عادةً خلال بضع ساعات.' },
-  sendFail: { en: 'We could not send your message. Please try again.', ar: 'تعذر إرسال الرسالة. يرجى المحاولة مرة أخرى.' },
   heroAlt: { en: 'The SERVA clubhouse behind its blue tennis court and floodlights at dusk', ar: 'مبنى نادي سيرفا خلف ملعب التنس الأزرق والأضواء عند الغروب' },
   receptionAlt: { en: 'The SERVA reception desk with rackets on the wall behind it', ar: 'مكتب استقبال سيرفا والمضارب على الجدار خلفه' },
   matchAlt: { en: 'The table tennis room inside the SERVA clubhouse', ar: 'غرفة تنس الطاولة داخل نادي سيرفا' },
@@ -131,8 +120,6 @@ export default function Home() {
   const navigate = useNavigate()
   const days = useMemo(() => clubDays(), [])
   const [livePricing, setLivePricing] = useState(null)
-  const [contactSubmitting, setContactSubmitting] = useState(false)
-  const [contactError, setContactError] = useState('')
   const [booking, setBooking] = useState({ sport: 'padel', date: format(days[0], 'yyyy-MM-dd'), time: '19:00' })
   const [pastHero, setPastHero] = useState(false)
   const open = useMemo(() => isClubOpen(), [])
@@ -157,31 +144,6 @@ export default function Home() {
     e.preventDefault()
     const params = new URLSearchParams({ sport: booking.sport, date: booking.date, time: booking.time })
     navigate(`/book?${params.toString()}`)
-  }
-
-  async function handleContact(e) {
-    e.preventDefault()
-    setContactSubmitting(true)
-    setContactError('')
-    const form = e.currentTarget
-    const fields = new FormData(form)
-    const payload = {
-      name: String(fields.get('name') || '').trim(),
-      phone: String(fields.get('phone') || '').trim(),
-      sport: String(fields.get('sport') || 'padel').trim().toLowerCase(),
-      preferredTime: String(fields.get('preferredTime') || '').trim(),
-      message: String(fields.get('message') || '').trim(),
-    }
-    try {
-      await api.post('/contact-messages', payload)
-      form.reset()
-      toast.success(pick(locale, T.sent), { description: pick(locale, T.sentBody) })
-    } catch (err) {
-      const data = err.response?.data
-      setContactError(data?.detail || data?.message || data?.error || pick(locale, T.sendFail))
-    } finally {
-      setContactSubmitting(false)
-    }
   }
 
   const t = (key) => pick(locale, T[key])
@@ -384,18 +346,7 @@ export default function Home() {
                 ))}
               </div>
             </div>
-            <form className="contact" onSubmit={handleContact} aria-labelledby="form-h">
-              <h3 id="form-h" className="t-h3">{t('formTitle')}</h3>
-              <div className="contact__grid">
-                <div className="field contact__full"><label className="field__label" htmlFor="c-name">{t('name')}</label><input id="c-name" className="input" name="name" required minLength="2" maxLength="120" autoComplete="name" /></div>
-                <div className="field"><label className="field__label" htmlFor="c-phone">{t('phone')}</label><input id="c-phone" className="input" name="phone" required type="tel" maxLength="40" autoComplete="tel" dir="ltr" /></div>
-                <div className="field"><label className="field__label" htmlFor="c-sport">{t('sport')}</label><select id="c-sport" className="select" name="sport" defaultValue="padel">{SPORTS.map((s) => <option key={s} value={s}>{pick(locale, SPORT_NAMES[s])}</option>)}</select></div>
-                <div className="field contact__full"><label className="field__label" htmlFor="c-time">{t('preferred')}</label><input id="c-time" className="input" name="preferredTime" maxLength="120" aria-describedby="c-time-hint" /><span id="c-time-hint" className="field__hint">{t('preferredHint')}</span></div>
-                <div className="field contact__full"><label className="field__label" htmlFor="c-msg">{t('message')}</label><textarea id="c-msg" className="textarea" name="message" required minLength="5" maxLength="3000" rows="4" /></div>
-              </div>
-              {contactError && <p className="notice notice--error" role="alert"><Icon name="alert" /><span>{contactError}</span></p>}
-              <div><button className="btn btn--primary" type="submit" disabled={contactSubmitting}>{contactSubmitting ? <><span className="btn__spinner" aria-hidden="true" />{t('sending')}</> : t('send')}</button></div>
-            </form>
+            <ContactForm />
           </div>
         </section>
       </main>

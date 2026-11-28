@@ -96,16 +96,16 @@ export const SERVA_CONTENT = {
   },
   membership: [
     {
-      key: 'casual', price: 0, enTitle: 'Casual', arTitle: 'كاجوال', enBody: 'For players who want the club without the commitment.', arBody: 'للاعبين الذين يريدون تجربة النادي بدون التزام طويل.',
-      enBenefits: ['Book up to 7 days ahead', 'Standard hourly rates', 'Racket rental available', 'Access to café & lounge'], arBenefits: ['أولوية الحجز للأعضاء', 'فعاليات مجتمعية', 'دعم سريع'],
+      key: 'casual', price: 0, enTitle: 'Casual', arTitle: 'أساسي', enBody: 'For players who want the club without the commitment.', arBody: 'للاعبين الذين يريدون تجربة النادي بدون التزام طويل.',
+      enBenefits: ['Book up to 7 days ahead', 'Standard hourly rates', 'Racket rental available', 'Access to café & lounge'], arBenefits: ['احجز حتى 7 أيام مسبقًا', 'الأسعار العادية بالساعة', 'استئجار المضارب متاح', 'الدخول إلى المقهى والصالة'],
     },
     {
-      key: 'regular', price: 79, popular: true, enTitle: 'Regular', arTitle: 'ريغولر', enBody: 'For weekly players who like a little more value.', arBody: 'للاعبين الأسبوعيين الذين يريدون قيمة أكبر.',
-      enBenefits: ['6 hours of court time monthly', '20% off every extra hour', 'Weekly recurring slots reserved', 'Priority booking window', 'Free racket rental'], arBenefits: ['كل مزايا كاجوال', 'أسعار خاصة للأعضاء', 'دعوة ضيف شهريًا', 'أولوية في البطولات'],
+      key: 'regular', price: 79, popular: true, enTitle: 'Regular', arTitle: 'منتظم', enBody: 'For weekly players who like a little more value.', arBody: 'للاعبين الأسبوعيين الذين يريدون قيمة أكبر.',
+      enBenefits: ['6 hours of court time monthly', '20% off every extra hour', 'Weekly recurring slots reserved', 'Priority booking window', 'Free racket rental'], arBenefits: ['6 ساعات لعب شهريًا', 'خصم 20% على كل ساعة إضافية', 'مواعيد أسبوعية ثابتة محجوزة لك', 'أولوية في نافذة الحجز', 'استئجار مضرب مجاني'],
     },
     {
       key: 'vip', price: 189, enTitle: 'VIP', arTitle: 'VIP', enBody: 'For your most committed season on court.', arBody: 'لأكثر مواسمك التزامًا داخل الملعب.',
-      enBenefits: ['Unlimited off-peak court time', '35% off all peak hours', 'Guaranteed weekend slots', '2 free guest passes monthly', 'Complimentary locker & towels', 'Free monthly coaching session'], arBenefits: ['كل مزايا ريغولر', 'أولوية للمواعيد المتكررة', 'دعوتان للضيوف شهريًا', 'مزايا صالة الاستراحة'],
+      enBenefits: ['Unlimited off-peak court time', '35% off all peak hours', 'Guaranteed weekend slots', '2 free guest passes monthly', 'Complimentary locker & towels', 'Free monthly coaching session'], arBenefits: ['ساعات لعب غير محدودة خارج الذروة', 'خصم 35% على كل ساعات الذروة', 'مواعيد مضمونة في عطلة نهاية الأسبوع', 'دعوتان مجانيتان للضيوف شهريًا', 'خزانة ومناشف مجانية', 'حصة تدريب مجانية شهريًا'],
     },
   ],
   why: [
