@@ -1,15 +1,17 @@
-import { useEffect, useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { useState } from 'react'
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { errorMessage } from '../api'
 import { useAuth } from '../auth'
-import logo from '../assets/serva-logo.jpg'
-import '../tennis-ball-bg.css'
+import AuthShell from '../site/AuthShell'
+import { usePreferences } from '../site/preferences'
+import Icon from '../ui/Icon'
 
 const COPY = {
     en: {
         titleStart: 'Welcome',
         titleAccent: 'back.',
-        subtitle: 'Log in to manage your bookings.',
+        subtitle: 'Log in to book courts and manage your bookings.',
+        subtitleBook: 'Log in to finish booking your court. You will land back on the same day and sport.',
         email: 'Email',
         password: 'Password',
         submit: 'Log in',
@@ -26,7 +28,8 @@ const COPY = {
     ar: {
         titleStart: 'أهلًا',
         titleAccent: 'بعودتك.',
-        subtitle: 'سجّل الدخول لإدارة حجوزاتك.',
+        subtitle: 'سجّل الدخول لحجز الملاعب وإدارة حجوزاتك.',
+        subtitleBook: 'سجّل الدخول لإكمال حجز ملعبك. ستعود إلى اليوم والرياضة نفسها.',
         email: 'البريد الإلكتروني',
         password: 'كلمة المرور',
         submit: 'تسجيل الدخول',
@@ -78,16 +81,11 @@ function localizedAuthError(err, locale, copy) {
     return copy.loginError
 }
 
-/* Tiny sun/moon icon for the theme toggle */
-const MOON_PATH = 'M20 14.7A8 8 0 019.3 4 8 8 0 1020 14.7z'
-const SUN_PATH = 'M12 3v2M12 19v2M3 12h2M19 12h2M5.64 5.64l1.42 1.42M16.94 16.94l1.42 1.42M18.36 5.64l-1.42 1.42M6.64 17.36l-1.42-1.42M12 7a5 5 0 100 10 5 5 0 000-10z'
-
-function ThemeIcon({ dark }) {
-    return (
-        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-            <path d={dark ? SUN_PATH : MOON_PATH} />
-        </svg>
-    )
+// Only same-site paths are followed after login (never //host or full URLs).
+function safeReturnPath(value) {
+    if (typeof value !== 'string' || !value.startsWith('/') || value.startsWith('//')) return null
+    if (value.startsWith('/login') || value.startsWith('/register')) return null
+    return value
 }
 
 export default function Login() {
@@ -96,33 +94,15 @@ export default function Login() {
     const [form, setForm] = useState({ email: '', password: '' })
     const [error, setError] = useState(null)
     const [busy, setBusy] = useState(false)
-    const [locale, setLocale] = useState(() => localStorage.getItem('serva-locale') === 'ar' ? 'ar' : 'en')
-    const [theme, setTheme] = useState(() => localStorage.getItem('serva-theme-v2') || 'light')
-    const ar = locale === 'ar'
+    const { locale } = usePreferences()
+    const location = useLocation()
+    const [searchParams] = useSearchParams()
+    const from = location.state?.from
+    const returnTo = safeReturnPath(from ? `${from.pathname}${from.search || ''}` : searchParams.get('redirect'))
+    const goingToBook = returnTo?.startsWith('/book')
     const t = COPY[locale] || COPY.en
 
-    useEffect(() => {
-        document.documentElement.dataset.theme = theme
-        document.documentElement.lang = locale
-        document.documentElement.dir = ar ? 'rtl' : 'ltr'
-        localStorage.setItem('serva-theme-v2', theme)
-        localStorage.setItem('serva-locale', locale)
-    }, [theme, locale, ar])
-
     const set = (field) => (e) => setForm((current) => ({ ...current, [field]: e.target.value }))
-
-    function toggleTheme() {
-        setTheme((current) => current === 'dark' ? 'light' : 'dark')
-    }
-
-    function toggleLocale() {
-        const next = ar ? 'en' : 'ar'
-        setLocale(next)
-        localStorage.setItem('serva-locale', next)
-        document.documentElement.lang = next
-        document.documentElement.dir = next === 'ar' ? 'rtl' : 'ltr'
-        window.dispatchEvent(new Event('serva-locale-change'))
-    }
 
     async function handleSubmit(e) {
         e.preventDefault()
@@ -130,7 +110,7 @@ export default function Login() {
         setBusy(true)
         try {
             const signedIn = await login(form.email, form.password)
-            navigate(signedIn?.role === 'admin' ? '/admin' : '/')
+            navigate(signedIn?.role === 'admin' ? '/admin' : (returnTo || '/'), { replace: Boolean(returnTo) })
         } catch (err) {
             setError(err)
         } finally {
@@ -139,27 +119,26 @@ export default function Login() {
     }
 
     return (
-        <div className={`auth-bg-page tennis-bg-wrap${ar ? ' auth-bg-page--rtl' : ''}`} dir={ar ? 'rtl' : 'ltr'}>
-
-            <div className="auth-page-controls" dir="ltr">
-                <button type="button" className="auth-control auth-language-toggle" onClick={toggleLocale} aria-label={ar ? 'Switch to English' : 'التبديل إلى العربية'}>
-                    {t.language}
-                </button>
-                <button type="button" className="auth-control auth-theme-toggle" onClick={toggleTheme} aria-label={t.theme}>
-                    <ThemeIcon dark={theme === 'dark'} />
-                </button>
-            </div>
-
-            <form className="auth auth-form" onSubmit={handleSubmit}>
-                <img className="auth-logo" src={logo} alt="Serva Racket Club" />
-                <h1>{t.titleStart} <span className="accent">{t.titleAccent}</span></h1>
-                <p className="muted">{t.subtitle}</p>
-                {error && <div className="error" role="alert" aria-live="polite">{localizedAuthError(error, locale, t)}</div>}
-                <input type="email" name="email" autoComplete="username" aria-label={t.email} placeholder={t.email} value={form.email} required onChange={set('email')} dir="ltr" />
-                <input type="password" name="password" autoComplete="current-password" aria-label={t.password} placeholder={t.password} value={form.password} required onChange={set('password')} dir="ltr" />
-                <button className="primary" type="submit" disabled={busy}>{busy ? t.busy : t.submit}</button>
-                <p className="muted auth-switch-prompt">{t.newHere} <Link to="/register">{t.register}</Link></p>
+        <AuthShell>
+            <form className="auth-form" onSubmit={handleSubmit} noValidate={false}>
+                <div className="auth-form__head">
+                    <h1 className="t-h1">{t.titleStart} {t.titleAccent}</h1>
+                    <p className="muted">{goingToBook ? t.subtitleBook : t.subtitle}</p>
+                </div>
+                {error && <p className="notice notice--error" role="alert"><Icon name="alert" /><span>{localizedAuthError(error, locale, t)}</span></p>}
+                <div className="auth-form__fields">
+                    <div className="field">
+                        <label className="field__label" htmlFor="login-email">{t.email}</label>
+                        <input id="login-email" className="input" type="email" name="email" autoComplete="username" value={form.email} required onChange={set('email')} dir="ltr" />
+                    </div>
+                    <div className="field">
+                        <label className="field__label" htmlFor="login-password">{t.password}</label>
+                        <input id="login-password" className="input" type="password" name="password" autoComplete="current-password" value={form.password} required onChange={set('password')} dir="ltr" />
+                    </div>
+                </div>
+                <button className="btn btn--primary btn--lg btn--block" type="submit" disabled={busy}>{busy ? <><span className="btn__spinner" aria-hidden="true" />{t.busy}</> : t.submit}</button>
+                <p className="auth-form__switch">{t.newHere} <Link className="link" to="/register" state={from ? { from } : undefined}>{t.register}</Link></p>
             </form>
-        </div>
+        </AuthShell>
     )
 }

@@ -1,6 +1,5 @@
 import { Outlet } from 'react-router-dom'
 import { SiteFooter, SiteHeader } from './site/SiteChrome'
-import './booking.css'
 
 /*
   Shell for the member screens (book, my bookings, matches). Same header and footer as the
@@ -13,7 +12,7 @@ export default function Layout() {
       <main id="main" className="page app-main">
         <Outlet />
       </main>
-      <SiteFooter />
+      <SiteFooter cta={false} />
     </>
   )
 }

@@ -1,356 +1,365 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
-import { useSearchParams } from 'react-router-dom'
+/*
+  Book a court. Operate-mode screen: pick a sport and a day, tap an open hour, confirm.
+  Behaviour is unchanged from before: GET /availability?date&sport for the grid,
+  POST /bookings { courtId, startsAt, hours } to reserve, the same consecutive-free-hours
+  rule for duration, and the grid refreshes after every attempt.
+*/
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { addDays, format, parseISO } from 'date-fns'
-import { motion } from 'framer-motion'
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
+import { toast } from 'sonner'
 import api, { errorMessage } from '../api'
 import { formatTime } from '../format'
-import padelCourts from '../assets/serva-padel-courts.webp'
+import { usePreferences } from '../site/preferences'
+import Icon from '../ui/Icon'
+import './book.css'
 
 const SPORTS = ['padel', 'tennis', 'pickleball']
 const SPORT_DETAILS = {
-    padel: { en: 'Padel', ar: 'بادل', courtsEn: '4 courts', courtsAr: '٤ ملاعب', mark: 'P' },
-    tennis: { en: 'Tennis', ar: 'تنس', courtsEn: '2 courts', courtsAr: 'ملعبان', mark: 'T' },
-    pickleball: { en: 'Pickleball', ar: 'بيكل بول', courtsEn: '1 court', courtsAr: 'ملعب واحد', mark: 'PB' },
+  padel: { en: 'Padel', ar: 'بادل', courtsEn: '4 courts', courtsAr: '4 ملاعب', count: 4 },
+  tennis: { en: 'Tennis', ar: 'تنس', courtsEn: '2 courts', courtsAr: 'ملعبان', count: 2 },
+  pickleball: { en: 'Pickleball', ar: 'بيكلبول', courtsEn: '1 court', courtsAr: 'ملعب واحد', count: 1 },
 }
 
 const COPY = {
-    en: {
-        club: 'SERVA RACKET CLUB', location: 'AMMAN, JORDAN', title: 'Your game.', titleAccent: 'Your time.',
-        intro: 'Choose your sport, find an open slot, and get straight to the good part. Your next session starts here.',
-        bookAhead: 'Book up to 7 days ahead', flexible: 'Flexible 1+ hour sessions', openDaily: 'OPEN DAILY', courtHours: 'COURT HOURS', hoursLine: '8 AM — 2 AM',
-        premiumCourts: 'Premium courts', sportsToPlay: 'Sports to play', openEveryDay: 'Open every day', bookingWindow: 'Days booking window',
-        yourSession: '01 / YOUR SESSION', whenPlaying: 'When are we playing?', sessionHelp: 'Pick a date and the sport you want to play.', todayWindow: 'Today + next 7 days',
-        chooseDate: 'Choose a date', chooseSport: 'Choose your sport', liveAvailability: '02 / LIVE AVAILABILITY', findTime: 'Find your time.',
-        availabilityHelp: 'Tap any available time to select your court. All prices are per hour.', liveSlots: 'LIVE SLOTS', court: 'COURT', courts: 'COURTS', courtTime: 'COURT / TIME',
-        checking: 'Checking the courts...', latestTimes: 'Getting the latest available times.', noneAvailable: 'No courts available right now.',
-        tryAnother: 'Try another sport or date to find your next session.', booked: 'Booked', past: 'Past', book: 'Book', peakHour: 'Peak hour', offPeakHour: 'Off-peak hour',
-        available: 'Available', peakPricing: 'Peak pricing', alreadyBooked: 'Already booked', priceUnit: 'Prices shown in JD / hour',
-        confirmStep: '03 / CONFIRM YOUR SESSION', lockCourt: 'Lock in your court.', selectedTime: 'Your selected playing time', duration: 'Duration', hour: 'hour', hours: 'hours',
-        totalPrice: 'Total session price', payAtClub: 'Pay at the club after your session.', confirmBooking: 'Confirm booking', reserving: 'Reserving your court...', cancelSelection: 'Cancel selection',
-        confidence: 'Play with confidence.', assurance: 'Your selected slot is checked against live availability before your booking is confirmed.',
-        dismiss: 'Dismiss message', dismissError: 'Dismiss error', noCourt: 'Court',
-    },
-    ar: {
-        club: 'نادي سيرفا للمضارب', location: 'عمّان، الأردن', title: 'لعبتك.', titleAccent: 'على وقتك.',
-        intro: 'اختر رياضتك، واعثر على موعد متاح، واستعد للعب. تبدأ جلستك القادمة من هنا.',
-        bookAhead: 'احجز قبل ٧ أيام', flexible: 'جلسات مرنة تبدأ من ساعة', openDaily: 'مفتوح يوميًا', courtHours: 'ساعات الملاعب', hoursLine: '٨ صباحًا — ٢ صباحًا',
-        premiumCourts: 'ملاعب مميزة', sportsToPlay: 'رياضات متاحة', openEveryDay: 'مفتوح كل يوم', bookingWindow: 'أيام متاحة للحجز',
-        yourSession: '٠١ / جلستك', whenPlaying: 'متى نلعب؟', sessionHelp: 'اختر التاريخ والرياضة التي تريد ممارستها.', todayWindow: 'اليوم + الأيام السبعة القادمة',
-        chooseDate: 'اختر التاريخ', chooseSport: 'اختر رياضتك', liveAvailability: '٠٢ / المواعيد المتاحة', findTime: 'اختر موعدك.',
-        availabilityHelp: 'اضغط على أي موعد متاح لاختيار الملعب. جميع الأسعار للساعة الواحدة.', liveSlots: 'المواعيد المباشرة', court: 'ملعب', courts: 'ملاعب', courtTime: 'الملعب / الوقت',
-        checking: 'جارٍ التحقق من الملاعب...', latestTimes: 'نبحث عن أحدث المواعيد المتاحة.', noneAvailable: 'لا توجد ملاعب متاحة حاليًا.',
-        tryAnother: 'جرّب رياضة أو تاريخًا آخر للعثور على موعد مناسب.', booked: 'محجوز', past: 'انتهى', book: 'احجز', peakHour: 'وقت ذروة', offPeakHour: 'خارج وقت الذروة',
-        available: 'متاح', peakPricing: 'سعر الذروة', alreadyBooked: 'محجوز مسبقًا', priceUnit: 'الأسعار بالدينار الأردني / الساعة',
-        confirmStep: '٠٣ / تأكيد جلستك', lockCourt: 'ثبّت حجز ملعبك.', selectedTime: 'وقت اللعب الذي اخترته', duration: 'المدة', hour: 'ساعة', hours: 'ساعات',
-        totalPrice: 'السعر الإجمالي للجلسة', payAtClub: 'الدفع في النادي بعد انتهاء جلستك.', confirmBooking: 'تأكيد الحجز', reserving: 'جارٍ حجز ملعبك...', cancelSelection: 'إلغاء الاختيار',
-        confidence: 'العب بكل ثقة.', assurance: 'نتحقق من توفر الموعد مباشرة قبل تأكيد حجزك.',
-        dismiss: 'إخفاء الرسالة', dismissError: 'إخفاء الخطأ', noCourt: 'ملعب',
-    },
+  en: {
+    title: 'Book a court', intro: 'Choose a sport and a day, then tap an open hour. Prices are per court, per hour.',
+    sport: 'Sport', day: 'Day', today: 'Today', availability: 'Open hours', court: 'Court',
+    checking: 'Checking the courts…', noneAvailable: 'No courts to show for this day.', tryAnother: 'Try another day or sport.',
+    retry: 'Try again', booked: 'Booked', past: 'Past', book: 'Book', for: 'for',
+    peakHour: 'peak hour', available: 'Open', peakPricing: 'Peak (17:00 – 00:00)', alreadyBooked: 'Booked',
+    yourBooking: 'Your booking', duration: 'Duration', hour: 'hour', hours: 'hours', total: 'Total',
+    payAtClub: 'Pay at reception when you arrive.', confirmBooking: 'Confirm booking', reserving: 'Reserving…', change: 'Clear selection',
+    bookedTitle: 'Court booked', viewBookings: 'My bookings', dismissError: 'Dismiss error', scrollHint: 'Scroll sideways for more hours',
+  },
+  ar: {
+    title: 'احجز ملعبًا', intro: 'اختر الرياضة واليوم، ثم اضغط على ساعة متاحة. الأسعار لكل ملعب وللساعة.',
+    sport: 'الرياضة', day: 'اليوم', today: 'اليوم', availability: 'الساعات المتاحة', court: 'الملعب',
+    checking: 'جارٍ التحقق من الملاعب…', noneAvailable: 'لا توجد ملاعب لعرضها في هذا اليوم.', tryAnother: 'جرّب يومًا أو رياضة أخرى.',
+    retry: 'حاول مجددًا', booked: 'محجوز', past: 'انتهى', book: 'احجز', for: 'مقابل',
+    peakHour: 'وقت ذروة', available: 'متاح', peakPricing: 'الذروة (17:00 – 00:00)', alreadyBooked: 'محجوز',
+    yourBooking: 'حجزك', duration: 'المدة', hour: 'ساعة', hours: 'ساعات', total: 'الإجمالي',
+    payAtClub: 'الدفع في الاستقبال عند وصولك.', confirmBooking: 'تأكيد الحجز', reserving: 'جارٍ الحجز…', change: 'إلغاء الاختيار',
+    bookedTitle: 'تم حجز الملعب', viewBookings: 'حجوزاتي', dismissError: 'إخفاء الخطأ', scrollHint: 'مرّر أفقيًا لرؤية المزيد من الساعات',
+  },
 }
 
 const WEEKDAYS = {
-    en: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'],
-    ar: ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'],
+  en: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'],
+  ar: ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'],
 }
 const MONTHS = {
-    en: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
-    ar: ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'],
+  en: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+  ar: ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'],
 }
 
 // Today + 7 days. Between 12 and 2 AM we still show yesterday,
 // because those hours belong to its club day.
 function buildDays() {
-    const start = new Date()
-    if (start.getHours() < 2) start.setDate(start.getDate() - 1)
-    return Array.from({ length: 8 }, (_, i) => addDays(start, i))
+  const start = new Date()
+  if (start.getHours() < 2) start.setDate(start.getDate() - 1)
+  return Array.from({ length: 8 }, (_, i) => addDays(start, i))
 }
 
 const money = (value, locale = 'en') => {
-    const amount = Number(value).toLocaleString(locale === 'ar' ? 'ar-JO-u-nu-latn' : 'en-JO', { maximumFractionDigits: 2 })
-    return `${amount} ${locale === 'ar' ? 'د.أ' : 'JD'}`
+  const amount = Number(value).toLocaleString(locale === 'ar' ? 'ar-JO-u-nu-latn' : 'en-JO', { maximumFractionDigits: 2 })
+  return `${amount} ${locale === 'ar' ? 'د.أ' : 'JD'}`
 }
 
 function getLocalizedError(message, locale) {
-    if (locale !== 'ar' || !message) return message
-    const value = String(message).toLowerCase()
-    if (/network|failed to fetch|connection refused|err_network/.test(value)) return 'تعذّر الاتصال بالخادم. تحقق من اتصالك وحاول مرة أخرى.'
-    if (/unauthori[sz]ed|token|log in|login|session expired/.test(value)) return 'انتهت جلسة الدخول. سجّل الدخول مرة أخرى ثم حاول.'
-    if (/slot|availability|already booked|not available|conflict/.test(value)) return 'هذا الموعد لم يعد متاحًا. اختر موعدًا آخر من الجدول.'
-    if (/invalid|required|validation/.test(value)) return 'يرجى التحقق من المعلومات والمحاولة مرة أخرى.'
-    return message
+  if (locale !== 'ar' || !message) return message
+  const value = String(message).toLowerCase()
+  if (/network|failed to fetch|connection refused|err_network|could not reach/.test(value)) return 'تعذّر الاتصال بالخادم. تحقق من اتصالك وحاول مرة أخرى.'
+  if (/unauthori[sz]ed|token|log in|login|session expired/.test(value)) return 'انتهت جلسة الدخول. سجّل الدخول مرة أخرى ثم حاول.'
+  if (/slot|availability|already booked|not available|conflict/.test(value)) return 'هذا الموعد لم يعد متاحًا. اختر موعدًا آخر من الجدول.'
+  if (/invalid|required|validation/.test(value)) return 'يرجى التحقق من المعلومات والمحاولة مرة أخرى.'
+  return message
 }
 
 function localCourtName(name, locale) {
-    if (locale !== 'ar') return name
-    const number = String(name || '').match(/\d+/)?.[0]
-    return number ? `ملعب ${number}` : (name || 'الملعب')
+  if (locale !== 'ar') return name
+  const number = String(name || '').match(/\d+/)?.[0]
+  return number ? `ملعب ${number}` : (name || 'الملعب')
 }
 
-function localDateLabel(day, locale, includeYear = false) {
-    if (locale === 'en') return format(day, includeYear ? 'EEE, d MMM yyyy' : 'EEE, d MMM')
-    return `${WEEKDAYS.ar[day.getDay()]}، ${day.getDate()} ${MONTHS.ar[day.getMonth()]}${includeYear ? ` ${day.getFullYear()}` : ''}`
+function localDateLabel(day, locale) {
+  if (locale === 'en') return format(day, 'EEE d MMM')
+  return `${WEEKDAYS.ar[day.getDay()]} ${day.getDate()} ${MONTHS.ar[day.getMonth()]}`
 }
 
 export default function Book() {
-    const days = useMemo(() => buildDays(), [])
-    const [params] = useSearchParams()
-    const requestedSport = params.get('sport')
-    const requestedDate = params.get('date')
+  const days = useMemo(() => buildDays(), [])
+  const [params] = useSearchParams()
+  const requestedSport = params.get('sport')
+  const requestedDate = params.get('date')
+  const requestedTime = params.get('time')
+  const navigate = useNavigate()
+  const { locale, isArabic } = usePreferences()
+  const reduce = useReducedMotion()
+  const t = COPY[locale]
 
-    // The shared Layout updates HTML[lang] and HTML[dir]. Observe those
-    // attributes so this page follows its existing EN/AR switch immediately.
-    const [locale, setLocale] = useState(() => {
-        const saved = typeof window !== 'undefined' ? localStorage.getItem('serva-locale') : 'en'
-        return document.documentElement.lang === 'ar' || saved === 'ar' ? 'ar' : 'en'
-    })
-    useEffect(() => {
-        const syncLocale = () => {
-            const next = document.documentElement.lang === 'ar' || localStorage.getItem('serva-locale') === 'ar' ? 'ar' : 'en'
-            setLocale((current) => current === next ? current : next)
-        }
-        syncLocale()
-        const observer = new MutationObserver(syncLocale)
-        observer.observe(document.documentElement, { attributes: true, attributeFilter: ['lang', 'dir'] })
-        window.addEventListener('storage', syncLocale)
-        window.addEventListener('serva-locale-change', syncLocale)
-        return () => {
-            observer.disconnect()
-            window.removeEventListener('storage', syncLocale)
-            window.removeEventListener('serva-locale-change', syncLocale)
-        }
-    }, [])
+  const [date, setDate] = useState(() => requestedDate || format(days[0], 'yyyy-MM-dd'))
+  const [sport, setSport] = useState(() => SPORTS.includes(requestedSport) ? requestedSport : 'padel')
+  const [data, setData] = useState(null)
+  const [selected, setSelected] = useState(null) // { court, index }
+  const [hours, setHours] = useState(1)
+  const [error, setError] = useState('')
+  const [busy, setBusy] = useState(false)
+  const gridRef = useRef(null)
+  const scrolledToTime = useRef(false)
 
-    const isArabic = locale === 'ar'
-    const t = COPY[locale]
-    const [date, setDate] = useState(() => requestedDate || format(days[0], 'yyyy-MM-dd'))
-    const [sport, setSport] = useState(() => SPORTS.includes(requestedSport) ? requestedSport : 'padel')
-    const [data, setData] = useState(null)
-    const [selected, setSelected] = useState(null) // { court, index }
-    const [hours, setHours] = useState(1)
-    const [error, setError] = useState('')
-    const [notice, setNotice] = useState('')
-    const [busy, setBusy] = useState(false)
+  const load = useCallback(
+    () => api.get('/availability', { params: { date, sport } })
+      .then((res) => setData(res.data))
+      .catch((err) => setError(errorMessage(err))),
+    [date, sport],
+  )
 
-    const load = useCallback(
-        () => api.get('/availability', { params: { date, sport } })
-            .then((res) => setData(res.data))
-            .catch((err) => setError(errorMessage(err))),
-        [date, sport],
-    )
+  useEffect(() => {
+    load()
+  }, [load])
 
-    useEffect(() => {
-        load()
-    }, [load])
+  // Coming from the home search: bring the requested hour into view once.
+  useEffect(() => {
+    if (!data || !requestedTime || scrolledToTime.current || !gridRef.current) return
+    scrolledToTime.current = true
+    const column = gridRef.current.querySelector(`[data-hour="${requestedTime}"]`)
+    if (column) column.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'instant' })
+  }, [data, requestedTime])
 
-    function changeDate(nextDate) {
-        setDate(nextDate)
-        setSelected(null)
-        setData(null)
-        setError('')
-        setNotice('')
+  function changeDate(nextDate) {
+    setDate(nextDate)
+    setSelected(null)
+    setData(null)
+    setError('')
+  }
+
+  function changeSport(nextSport) {
+    setSport(nextSport)
+    setSelected(null)
+    setData(null)
+    setError('')
+  }
+
+  function pick(court, index) {
+    setSelected({ court, index })
+    setHours(1)
+    setError('')
+  }
+
+  // Count the consecutive free slots after the chosen slot.
+  const maxHours = useMemo(() => {
+    if (!selected) return 0
+    const { slots } = selected.court
+    let count = 0
+    while (selected.index + count < slots.length && slots[selected.index + count].status === 'free') count++
+    return count
+  }, [selected])
+
+  const chosenSlots = selected ? selected.court.slots.slice(selected.index, selected.index + hours) : []
+  const total = chosenSlots.reduce((sum, slot) => sum + Number(slot.price), 0)
+  const headerSlots = data?.courts?.[0]?.slots ?? []
+  const selectedDate = parseISO(date)
+  const sportName = SPORT_DETAILS[sport][isArabic ? 'ar' : 'en']
+
+  async function book() {
+    if (!selected || !chosenSlots.length) return
+    const { court, index } = selected
+    setBusy(true)
+    setError('')
+    try {
+      await api.post('/bookings', {
+        courtId: court.courtId,
+        startsAt: court.slots[index].startsAt,
+        hours,
+      })
+      const courtName = localCourtName(court.courtName, locale)
+      const when = `${localDateLabel(selectedDate, locale)}, ${formatTime(chosenSlots[0].startsAt)} – ${formatTime(chosenSlots[chosenSlots.length - 1].endsAt)}`
+      toast.success(t.bookedTitle, {
+        description: isArabic
+          ? `${courtName}، ${when}. يرجى دفع ${money(total, locale)} في النادي.`
+          : `${courtName}, ${when}. Please pay ${money(total, locale)} at the club.`,
+        action: { label: t.viewBookings, onClick: () => navigate('/bookings') },
+        duration: 8000,
+      })
+      setSelected(null)
+    } catch (err) {
+      setError(errorMessage(err))
+    } finally {
+      setBusy(false)
+      load() // refresh the grid so it shows the latest availability
     }
+  }
 
-    function changeSport(nextSport) {
-        setSport(nextSport)
-        setSelected(null)
-        setData(null)
-        setError('')
-        setNotice('')
-    }
+  const isChosen = (court, index) => Boolean(
+    selected && selected.court.courtId === court.courtId &&
+    index >= selected.index && index < selected.index + hours,
+  )
 
-    function pick(court, index) {
-        setSelected({ court, index })
-        setHours(1)
-        setNotice('')
-        setError('')
-    }
+  const dockMotion = reduce
+    ? { initial: { opacity: 0 }, animate: { opacity: 1 }, exit: { opacity: 0 }, transition: { duration: 0.15 } }
+    : {
+        initial: { opacity: 0, transform: 'translateY(16px)' },
+        animate: { opacity: 1, transform: 'translateY(0px)', transition: { duration: 0.28, ease: [0.23, 1, 0.32, 1] } },
+        exit: { opacity: 0, transform: 'translateY(12px)', transition: { duration: 0.18, ease: [0.23, 1, 0.32, 1] } },
+      }
 
-    // Count the consecutive free slots after the chosen slot.
-    const maxHours = useMemo(() => {
-        if (!selected) return 0
-        const { slots } = selected.court
-        let count = 0
-        while (selected.index + count < slots.length && slots[selected.index + count].status === 'free') count++
-        return count
-    }, [selected])
+  return (
+    <div className={`book${selected ? ' has-dock' : ''}`}>
+      <header className="book__head">
+        <h1 className="t-h1">{t.title}</h1>
+        <p className="t-lead">{t.intro}</p>
+      </header>
 
-    const chosenSlots = selected ? selected.court.slots.slice(selected.index, selected.index + hours) : []
-    const total = chosenSlots.reduce((sum, slot) => sum + Number(slot.price), 0)
-    const headerSlots = data?.courts?.[0]?.slots ?? []
-    const courtCount = data?.courts?.length ?? (sport === 'padel' ? 4 : sport === 'tennis' ? 2 : 1)
-    const selectedDate = parseISO(date)
-    const selectedSportName = SPORT_DETAILS[sport][isArabic ? 'ar' : 'en']
-
-    async function book() {
-        if (!selected || !chosenSlots.length) return
-        const { court, index } = selected
-        setBusy(true)
-        setError('')
-        try {
-            await api.post('/bookings', {
-                courtId: court.courtId,
-                startsAt: court.slots[index].startsAt,
-                hours,
-            })
-            const courtName = localCourtName(court.courtName, locale)
-            setNotice(isArabic
-                ? `تم تأكيد حجزك! ${courtName} محجوز لمدة ${hours} ${hours === 1 ? 'ساعة' : 'ساعات'}. يرجى دفع ${money(total, locale)} في النادي.`
-                : `You're booked! ${courtName} is reserved for ${hours} ${hours > 1 ? 'hours' : 'hour'}. Please pay ${money(total, locale)} at the club.`)
-            setSelected(null)
-        } catch (err) {
-            setError(errorMessage(err))
-        } finally {
-            setBusy(false)
-            load() // refresh the grid so it shows the latest availability
-        }
-    }
-
-    const isChosen = (court, index) => Boolean(
-        selected && selected.court.courtId === court.courtId &&
-        index >= selected.index && index < selected.index + hours,
-    )
-
-    return (
-        <div className="booking-page" dir={isArabic ? 'rtl' : 'ltr'} lang={locale}>
-            <section className="booking-hero">
-                <div className="booking-hero-copy">
-                    <div className="booking-kicker"><span className="booking-kicker-dot" /> {t.club} <span className="booking-kicker-separator">/</span> {t.location}</div>
-                    <h1 className="booking-title">{t.title}<br /><span>{t.titleAccent}</span></h1>
-                    <p className="booking-intro">{t.intro}</p>
-                    <div className="booking-hero-points">
-                        <span><i className="booking-check">✓</i> {t.bookAhead}</span>
-                        <span><i className="booking-check">✓</i> {t.flexible}</span>
-                    </div>
-                </div>
-                <figure className="booking-hero-photo">
-                    <img src={padelCourts} alt={isArabic ? 'ملاعب البادل في سيرفا' : 'Padel courts three and four at SERVA under a clear sky'} />
-                    <div className="booking-hero-photo-hours"><span>{t.courtHours}</span><strong>{t.hoursLine}</strong></div>
-                </figure>
-            </section>
-
-            <section className="booking-stats" aria-label={isArabic ? 'معلومات النادي' : 'Club facts'}>
-                <div className="booking-stat"><strong>07</strong><span>{t.premiumCourts}</span></div>
-                <div className="booking-stat"><strong>03</strong><span>{t.sportsToPlay}</span></div>
-                <div className="booking-stat"><strong>18<span className="booking-stat-unit">h</span></strong><span>{t.openEveryDay}</span></div>
-                <div className="booking-stat"><strong>07</strong><span>{t.bookingWindow}</span></div>
-            </section>
-
-            <section className="booking-panel booking-session-panel">
-                <div className="booking-panel-heading">
-                    <div><span className="booking-step-label">{t.yourSession}</span><h2>{t.whenPlaying}</h2><p>{t.sessionHelp}</p></div>
-                    <span className="booking-window-pill"><span className="booking-calendar-mark">▦</span> {t.todayWindow}</span>
-                </div>
-
-                <div className="booking-control-group">
-                    <div className="booking-control-title"><span className="booking-control-number">A</span><span>{t.chooseDate}</span></div>
-                    <div className="booking-days" aria-label={t.chooseDate}>
-                        {days.map((day) => {
-                            const key = format(day, 'yyyy-MM-dd')
-                            const active = key === date
-                            return (
-                                <button key={key} type="button" className={`booking-day ${active ? 'is-active' : ''}`} aria-pressed={active} onClick={() => changeDate(key)}>
-                                    <span className="booking-day-week">{WEEKDAYS[locale][day.getDay()]}</span>
-                                    <strong>{day.getDate()}</strong>
-                                    <span className="booking-day-month">{MONTHS[locale][day.getMonth()]}</span>
-                                </button>
-                            )
-                        })}
-                    </div>
-                </div>
-
-                <div className="booking-control-group booking-sport-group">
-                    <div className="booking-control-title"><span className="booking-control-number">B</span><span>{t.chooseSport}</span></div>
-                    <div className="booking-sport-options" role="group" aria-label={t.chooseSport}>
-                        {SPORTS.map((item) => {
-                            const active = item === sport
-                            const details = SPORT_DETAILS[item]
-                            return (
-                                <button key={item} type="button" className={`booking-sport-option ${active ? 'is-active' : ''}`} aria-pressed={active} onClick={() => changeSport(item)}>
-                                    <span className="booking-sport-mark">{details.mark}</span>
-                                    <span className="booking-sport-copy"><strong>{details[isArabic ? 'ar' : 'en']}</strong><small>{details[isArabic ? 'courtsAr' : 'courtsEn']}</small></span>
-                                    <span className="booking-sport-indicator" aria-hidden="true">{active ? '✓' : '＋'}</span>
-                                </button>
-                            )
-                        })}
-                    </div>
-                </div>
-            </section>
-
-            {notice && <div className="booking-alert booking-alert-success" role="status"><span className="booking-alert-icon">✓</span><span>{notice}</span><button type="button" onClick={() => setNotice('')} aria-label={t.dismiss}>×</button></div>}
-            {error && <div className="booking-alert booking-alert-error" role="alert"><span className="booking-alert-icon">!</span><span>{getLocalizedError(error, locale)}</span><button type="button" onClick={() => setError('')} aria-label={t.dismissError}>×</button></div>}
-
-            <section className="booking-panel booking-availability-panel">
-                <div className="booking-panel-heading booking-availability-heading">
-                    <div><span className="booking-step-label">{t.liveAvailability}</span><h2>{t.findTime}</h2><p>{t.availabilityHelp}</p></div>
-                    <div className="booking-availability-meta"><span className="booking-live-dot" /> {t.liveSlots} <span className="booking-meta-divider">/</span> {courtCount} {courtCount === 1 ? (isArabic ? t.court : t.court) : t.courts}</div>
-                </div>
-
-                {!data && !error && (
-                    <div className="booking-loading" role="status"><span className="booking-spinner" /><div><strong>{t.checking}</strong><span>{t.latestTimes}</span></div></div>
-                )}
-
-                {data && data.courts.length === 0 && (
-                    <div className="booking-empty"><span className="booking-empty-mark">⌁</span><strong>{t.noneAvailable}</strong><p>{t.tryAnother}</p></div>
-                )}
-
-                {data && data.courts.length > 0 && (
-                    <>
-                        <div className="booking-table-wrap">
-                            <table className="booking-table">
-                                <thead><tr><th className="booking-court-column">{t.courtTime}</th>{headerSlots.map((slot) => <th key={slot.label}>{slot.label}</th>)}</tr></thead>
-                                <tbody>
-                                {data.courts.map((court) => (
-                                    <tr key={court.courtId}>
-                                        <th scope="row" className="booking-court-name"><span className="booking-court-badge">{SPORT_DETAILS[sport].mark}</span><span><strong>{localCourtName(court.courtName, locale)}</strong><small>{selectedSportName}</small></span></th>
-                                        {court.slots.map((slot, index) => {
-                                            const chosen = isChosen(court, index)
-                                            const statusLabel = slot.status === 'booked' ? t.booked : slot.status === 'past' ? t.past : `${t.book} ${formatTime(slot.startsAt)} ${isArabic ? 'مقابل' : 'for'} ${money(slot.price, locale)}`
-                                            return (
-                                                <td key={slot.startsAt}>
-                                                    <button
-                                                        type="button"
-                                                        className={`booking-slot ${slot.status} ${slot.peak ? 'is-peak' : ''} ${chosen ? 'is-chosen' : ''}`}
-                                                        disabled={slot.status !== 'free'}
-                                                        onClick={() => pick(court, index)}
-                                                        aria-label={`${localCourtName(court.courtName, locale)}, ${statusLabel}`}
-                                                        title={slot.peak ? t.peakHour : t.offPeakHour}
-                                                    >
-                                                        {slot.status === 'booked' ? <span className="booking-slot-unavailable">{t.booked}</span> : slot.status === 'past' ? <span className="booking-slot-past">—</span> : <><strong>{Number(slot.price)}</strong><small>{isArabic ? 'د.أ' : 'JD'}</small></>}
-                                                    </button>
-                                                </td>
-                                            )
-                                        })}
-                                    </tr>
-                                ))}
-                                </tbody>
-                            </table>
-                        </div>
-                        <div className="booking-legend"><span><i className="booking-legend-swatch available" /> {t.available}</span><span><i className="booking-legend-swatch peak" /> {t.peakPricing}</span><span><i className="booking-legend-swatch booked" /> {t.alreadyBooked}</span><span className="booking-legend-note">{t.priceUnit}</span></div>
-                    </>
-                )}
-            </section>
-
-            {selected && chosenSlots.length > 0 && (
-                <motion.section className="booking-confirm-panel" initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.25 }} aria-label={t.confirmStep}>
-                    <div className="booking-confirm-main">
-                        <span className="booking-step-label">{t.confirmStep}</span>
-                        <h2>{t.lockCourt}</h2>
-                        <div className="booking-confirm-court"><span className="booking-confirm-mark">{SPORT_DETAILS[sport].mark}</span><div><strong>{localCourtName(selected.court.courtName, locale)}</strong><span>{selectedSportName} <i>·</i> {localDateLabel(selectedDate, locale)}</span></div></div>
-                        <div className="booking-confirm-time"><span className="booking-confirm-clock">◷</span><div><strong>{formatTime(chosenSlots[0].startsAt)} <i>—</i> {formatTime(chosenSlots[chosenSlots.length - 1].endsAt)}</strong><span>{t.selectedTime}</span></div></div>
-                    </div>
-                    <div className="booking-confirm-summary">
-                        <label className="booking-duration-label" htmlFor="booking-duration"><span>{t.duration}</span><select id="booking-duration" value={hours} onChange={(event) => setHours(Number(event.target.value))}>
-                            {Array.from({ length: maxHours }, (_, index) => <option key={index + 1} value={index + 1}>{index + 1} {isArabic ? (index === 0 ? t.hour : t.hours) : (index > 0 ? t.hours : t.hour)}</option>)}
-                        </select></label>
-                        <div className="booking-total-row"><span>{t.totalPrice}</span><strong>{money(total, locale)}</strong></div>
-                        <p className="booking-payment-note"><span>✓</span> {t.payAtClub}</p>
-                        <button className="booking-confirm-button" type="button" onClick={book} disabled={busy}>{busy ? <><span className="booking-button-spinner" /> {t.reserving}</> : <>{t.confirmBooking} <span>↗</span></>}</button>
-                        <button className="booking-cancel-button" type="button" onClick={() => setSelected(null)} disabled={busy}>{t.cancelSelection}</button>
-                    </div>
-                </motion.section>
-            )}
-
-            <div className="booking-bottom-note"><span className="booking-bottom-shield">✓</span><span><strong>{t.confidence}</strong> {t.assurance}</span><span className="booking-bottom-hours">{t.openDaily} · {t.hoursLine}</span></div>
+      <section className="book__controls" aria-label={`${t.sport}, ${t.day}`}>
+        <div className="field">
+          <span className="field__label" id="book-sport">{t.sport}</span>
+          <div className="sport-tabs" role="group" aria-labelledby="book-sport">
+            {SPORTS.map((item) => {
+              const details = SPORT_DETAILS[item]
+              return (
+                <button key={item} type="button" className="sport-tab" aria-pressed={item === sport} onClick={() => changeSport(item)}>
+                  <strong>{details[isArabic ? 'ar' : 'en']}</strong>
+                  <span className="tnum">{details[isArabic ? 'courtsAr' : 'courtsEn']}</span>
+                </button>
+              )
+            })}
+          </div>
         </div>
-    )
+
+        <div className="field">
+          <span className="field__label" id="book-day">{t.day}</span>
+          <div className="day-strip" role="group" aria-labelledby="book-day">
+            {days.map((day, i) => {
+              const key = format(day, 'yyyy-MM-dd')
+              return (
+                <button key={key} type="button" className="day" aria-pressed={key === date} onClick={() => changeDate(key)} aria-label={localDateLabel(day, locale)}>
+                  <span className="day__week">{i === 0 ? t.today : WEEKDAYS[locale][day.getDay()]}</span>
+                  <strong className="day__date tnum">{day.getDate()}</strong>
+                  <span className="day__month">{MONTHS[locale][day.getMonth()]}</span>
+                </button>
+              )
+            })}
+          </div>
+        </div>
+      </section>
+
+      {error && (
+        <div className="notice notice--error book__error" role="alert">
+          <Icon name="alert" />
+          <span>{getLocalizedError(error, locale)}</span>
+          <button type="button" className="notice__close" onClick={() => setError('')} aria-label={t.dismissError}><Icon name="close" /></button>
+        </div>
+      )}
+
+      <section className="book__grid" aria-labelledby="book-grid-h" aria-busy={!data && !error}>
+        <div className="book__grid-head">
+          <h2 id="book-grid-h" className="t-h3">{t.availability} <span className="book__grid-sub">{sportName} · {localDateLabel(selectedDate, locale)}</span></h2>
+          <ul className="legend" role="list">
+            <li><i className="legend__swatch legend__swatch--open" />{t.available}</li>
+            <li><i className="legend__swatch legend__swatch--peak" />{t.peakPricing}</li>
+            <li><i className="legend__swatch legend__swatch--booked" />{t.alreadyBooked}</li>
+          </ul>
+        </div>
+
+        {!data && !error && (
+          <div className="slots-skeleton" role="status">
+            <span className="sr-only">{t.checking}</span>
+            {Array.from({ length: SPORT_DETAILS[sport].count }, (_, i) => <div key={i} className="skeleton slots-skeleton__row" />)}
+          </div>
+        )}
+
+        {!data && error && (
+          <div className="book__empty">
+            <button type="button" className="btn btn--secondary" onClick={() => { setError(''); load() }}>{t.retry}</button>
+          </div>
+        )}
+
+        {data && data.courts.length === 0 && (
+          <div className="book__empty">
+            <Icon name="calendar" />
+            <strong>{t.noneAvailable}</strong>
+            <p className="t-small">{t.tryAnother}</p>
+          </div>
+        )}
+
+        {data && data.courts.length > 0 && (
+          <>
+            <div className="slots" ref={gridRef} tabIndex={0} role="region" aria-label={t.scrollHint}>
+              <table className="slots__table tnum">
+                <thead>
+                  <tr>
+                    <th scope="col" className="slots__corner">{t.court}</th>
+                    {headerSlots.map((slot) => <th scope="col" key={slot.label} data-hour={slot.label}>{slot.label}</th>)}
+                  </tr>
+                </thead>
+                <tbody>
+                  {data.courts.map((court) => (
+                    <tr key={court.courtId}>
+                      <th scope="row" className="slots__court">{localCourtName(court.courtName, locale)}</th>
+                      {court.slots.map((slot, index) => {
+                        const chosen = isChosen(court, index)
+                        const statusLabel = slot.status === 'booked' ? t.booked : slot.status === 'past' ? t.past : `${t.book} ${formatTime(slot.startsAt)} ${t.for} ${money(slot.price, locale)}`
+                        return (
+                          <td key={slot.startsAt}>
+                            <button
+                              type="button"
+                              className={`slot slot--${slot.status}${slot.peak ? ' slot--peak' : ''}${chosen ? ' is-chosen' : ''}`}
+                              disabled={slot.status !== 'free'}
+                              onClick={() => pick(court, index)}
+                              aria-pressed={slot.status === 'free' ? chosen : undefined}
+                              aria-label={`${localCourtName(court.courtName, locale)}, ${statusLabel}${slot.peak && slot.status === 'free' ? `, ${t.peakHour}` : ''}`}
+                            >
+                              {slot.status === 'booked' ? <span className="slot__state">{t.booked}</span>
+                                : slot.status === 'past' ? <span className="slot__state" aria-hidden="true">–</span>
+                                  : <><strong>{Number(slot.price)}</strong><small>{isArabic ? 'د.أ' : 'JD'}</small></>}
+                            </button>
+                          </td>
+                        )
+                      })}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            <p className="book__hint t-small">{t.scrollHint}</p>
+          </>
+        )}
+      </section>
+
+      <AnimatePresence>
+        {selected && chosenSlots.length > 0 && (
+          <motion.section className="dock" aria-label={t.yourBooking} key="dock" {...dockMotion}>
+            <div className="dock__inner">
+              <div className="dock__what">
+                <span className="t-label">{t.yourBooking}</span>
+                <strong className="dock__court">{localCourtName(selected.court.courtName, locale)}</strong>
+                <span className="dock__when tnum">{localDateLabel(selectedDate, locale)} · <bdi dir="ltr">{formatTime(chosenSlots[0].startsAt)} – {formatTime(chosenSlots[chosenSlots.length - 1].endsAt)}</bdi></span>
+              </div>
+              <label className="field dock__duration" htmlFor="booking-duration">
+                <span className="field__label">{t.duration}</span>
+                <select id="booking-duration" className="select" value={hours} onChange={(event) => setHours(Number(event.target.value))}>
+                  {Array.from({ length: maxHours }, (_, index) => <option key={index + 1} value={index + 1}>{index + 1} {index === 0 ? t.hour : t.hours}</option>)}
+                </select>
+              </label>
+              <div className="dock__total">
+                <span className="t-label">{t.total}</span>
+                <strong className="tnum">{money(total, locale)}</strong>
+                <span className="t-small">{t.payAtClub}</span>
+              </div>
+              <div className="dock__actions">
+                <button className="btn btn--primary btn--lg" type="button" onClick={book} disabled={busy}>
+                  {busy ? <><span className="btn__spinner" aria-hidden="true" />{t.reserving}</> : <>{t.confirmBooking}<Icon name="check" /></>}
+                </button>
+                <button className="btn btn--ghost" type="button" onClick={() => setSelected(null)} disabled={busy}>{t.change}</button>
+              </div>
+            </div>
+          </motion.section>
+        )}
+      </AnimatePresence>
+
+      <p className="book__foot t-small"><Link className="link" to="/bookings">{t.viewBookings}</Link></p>
+    </div>
+  )
 }

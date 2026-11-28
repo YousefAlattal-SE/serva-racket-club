@@ -1,22 +1,23 @@
-import { useEffect, useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { useState } from 'react'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { errorMessage } from '../api'
 import { useAuth } from '../auth'
-import logo from '../assets/serva-logo.jpg'
-import '../tennis-ball-bg.css'
+import AuthShell from '../site/AuthShell'
+import { usePreferences } from '../site/preferences'
+import Icon from '../ui/Icon'
 
 const COPY = {
     en: {
-        titleStart: 'Join the',
-        titleAccent: 'club.',
-        subtitle: 'Members only. Payment is at the club.',
+        titleStart: 'Create your',
+        titleAccent: 'account.',
+        subtitle: 'A free account to book courts and join matches. You pay at the club.',
         fullName: 'Full name',
         email: 'Email',
         phone: 'Phone (optional)',
         password: 'Password (8+ characters)',
         submit: 'Sign up',
         busy: 'Creating…',
-        alreadyMember: 'Already a member?',
+        alreadyMember: 'Already have an account?',
         login: 'Log in',
         language: 'العربية',
         theme: 'Toggle color theme',
@@ -27,9 +28,9 @@ const COPY = {
         duplicateEmail: 'This email address is already registered.',
     },
     ar: {
-        titleStart: 'انضم إلى',
-        titleAccent: 'النادي.',
-        subtitle: 'للأعضاء فقط. يتم الدفع داخل النادي.',
+        titleStart: 'أنشئ',
+        titleAccent: 'حسابك.',
+        subtitle: 'حساب مجاني لحجز الملاعب والانضمام إلى المباريات. الدفع في النادي.',
         fullName: 'الاسم الكامل',
         email: 'البريد الإلكتروني',
         phone: 'رقم الهاتف (اختياري)',
@@ -83,16 +84,6 @@ function localizedAuthError(err, locale, copy) {
     return copy.registerError
 }
 
-const MOON_PATH = 'M20 14.7A8 8 0 019.3 4 8 8 0 1020 14.7z'
-const SUN_PATH = 'M12 3v2M12 19v2M3 12h2M19 12h2M5.64 5.64l1.42 1.42M16.94 16.94l1.42 1.42M18.36 5.64l-1.42 1.42M6.64 17.36l-1.42-1.42M12 7a5 5 0 100 10 5 5 0 000-10z'
-
-function ThemeIcon({ dark }) {
-    return (
-        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-            <path d={dark ? SUN_PATH : MOON_PATH} />
-        </svg>
-    )
-}
 
 export default function Register() {
     const { register } = useAuth()
@@ -100,33 +91,13 @@ export default function Register() {
     const [form, setForm] = useState({ fullName: '', email: '', phone: '', password: '' })
     const [error, setError] = useState(null)
     const [busy, setBusy] = useState(false)
-    const [locale, setLocale] = useState(() => localStorage.getItem('serva-locale') === 'ar' ? 'ar' : 'en')
-    const [theme, setTheme] = useState(() => localStorage.getItem('serva-theme-v2') || 'light')
-    const ar = locale === 'ar'
+    const { locale } = usePreferences()
+    const location = useLocation()
+    const from = location.state?.from
+    const returnTo = from?.pathname?.startsWith('/') && !from.pathname.startsWith('//') ? `${from.pathname}${from.search || ''}` : null
     const t = COPY[locale] || COPY.en
 
-    useEffect(() => {
-        document.documentElement.dataset.theme = theme
-        document.documentElement.lang = locale
-        document.documentElement.dir = ar ? 'rtl' : 'ltr'
-        localStorage.setItem('serva-theme-v2', theme)
-        localStorage.setItem('serva-locale', locale)
-    }, [theme, locale, ar])
-
     const set = (field) => (e) => setForm((current) => ({ ...current, [field]: e.target.value }))
-
-    function toggleTheme() {
-        setTheme((current) => current === 'dark' ? 'light' : 'dark')
-    }
-
-    function toggleLocale() {
-        const next = ar ? 'en' : 'ar'
-        setLocale(next)
-        localStorage.setItem('serva-locale', next)
-        document.documentElement.lang = next
-        document.documentElement.dir = next === 'ar' ? 'rtl' : 'ltr'
-        window.dispatchEvent(new Event('serva-locale-change'))
-    }
 
     async function handleSubmit(e) {
         e.preventDefault()
@@ -134,7 +105,7 @@ export default function Register() {
         setBusy(true)
         try {
             await register({ ...form, phone: form.phone || null })
-            navigate('/')
+            navigate(returnTo || '/', { replace: Boolean(returnTo) })
         } catch (err) {
             setError(err)
         } finally {
@@ -143,29 +114,34 @@ export default function Register() {
     }
 
     return (
-        <div className={`auth-bg-page tennis-bg-wrap${ar ? ' auth-bg-page--rtl' : ''}`} dir={ar ? 'rtl' : 'ltr'}>
-
-            <div className="auth-page-controls" dir="ltr">
-                <button type="button" className="auth-control auth-language-toggle" onClick={toggleLocale} aria-label={ar ? 'Switch to English' : 'التبديل إلى العربية'}>
-                    {t.language}
-                </button>
-                <button type="button" className="auth-control auth-theme-toggle" onClick={toggleTheme} aria-label={t.theme}>
-                    <ThemeIcon dark={theme === 'dark'} />
-                </button>
-            </div>
-
-            <form className="auth auth-form auth-form--register" onSubmit={handleSubmit}>
-                <img className="auth-logo" src={logo} alt="Serva Racket Club" />
-                <h1>{t.titleStart} <span className="accent">{t.titleAccent}</span></h1>
-                <p className="muted">{t.subtitle}</p>
-                {error && <div className="error" role="alert" aria-live="polite">{localizedAuthError(error, locale, t)}</div>}
-                <input type="text" name="fullName" autoComplete="name" aria-label={t.fullName} placeholder={t.fullName} value={form.fullName} required maxLength={255} onChange={set('fullName')} />
-                <input type="email" name="email" autoComplete="email" aria-label={t.email} placeholder={t.email} value={form.email} required onChange={set('email')} dir="ltr" />
-                <input type="tel" name="phone" autoComplete="tel" aria-label={t.phone} placeholder={t.phone} value={form.phone} maxLength={20} onChange={set('phone')} dir="ltr" />
-                <input type="password" name="password" autoComplete="new-password" aria-label={t.password} placeholder={t.password} value={form.password} required minLength={8} maxLength={72} onChange={set('password')} dir="ltr" />
-                <button className="primary" type="submit" disabled={busy}>{busy ? t.busy : t.submit}</button>
-                <p className="muted auth-switch-prompt">{t.alreadyMember} <Link to="/login">{t.login}</Link></p>
+        <AuthShell>
+            <form className="auth-form" onSubmit={handleSubmit}>
+                <div className="auth-form__head">
+                    <h1 className="t-h1">{t.titleStart} {t.titleAccent}</h1>
+                    <p className="muted">{t.subtitle}</p>
+                </div>
+                {error && <p className="notice notice--error" role="alert"><Icon name="alert" /><span>{localizedAuthError(error, locale, t)}</span></p>}
+                <div className="auth-form__fields">
+                    <div className="field">
+                        <label className="field__label" htmlFor="reg-name">{t.fullName}</label>
+                        <input id="reg-name" className="input" type="text" name="fullName" autoComplete="name" value={form.fullName} required maxLength={255} onChange={set('fullName')} />
+                    </div>
+                    <div className="field">
+                        <label className="field__label" htmlFor="reg-email">{t.email}</label>
+                        <input id="reg-email" className="input" type="email" name="email" autoComplete="email" value={form.email} required onChange={set('email')} dir="ltr" />
+                    </div>
+                    <div className="field">
+                        <label className="field__label" htmlFor="reg-phone">{t.phone}</label>
+                        <input id="reg-phone" className="input" type="tel" name="phone" autoComplete="tel" value={form.phone} maxLength={20} onChange={set('phone')} dir="ltr" />
+                    </div>
+                    <div className="field">
+                        <label className="field__label" htmlFor="reg-password">{t.password}</label>
+                        <input id="reg-password" className="input" type="password" name="password" autoComplete="new-password" value={form.password} required minLength={8} maxLength={72} onChange={set('password')} dir="ltr" />
+                    </div>
+                </div>
+                <button className="btn btn--primary btn--lg btn--block" type="submit" disabled={busy}>{busy ? <><span className="btn__spinner" aria-hidden="true" />{t.busy}</> : t.submit}</button>
+                <p className="auth-form__switch">{t.alreadyMember} <Link className="link" to="/login" state={from ? { from } : undefined}>{t.login}</Link></p>
             </form>
-        </div>
+        </AuthShell>
     )
 }

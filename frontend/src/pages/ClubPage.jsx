@@ -8,7 +8,8 @@ import { useEffect, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { SERVA_CONTENT as C } from '../content'
 import api from '../api'
-import { ActionBar, Arrow, MAP_URL, SiteFooter, SiteHeader } from '../site/SiteChrome'
+import { ActionBar, Arrow, SiteFooter, SiteHeader } from '../site/SiteChrome'
+import { MAP_URL } from '../site/links'
 
 const PHOTO = {
   panorama: C.gallery[0].image,

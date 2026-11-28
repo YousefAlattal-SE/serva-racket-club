@@ -8,23 +8,12 @@ import { createPortal } from 'react-dom'
 import { Link, NavLink, useLocation } from 'react-router-dom'
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import { SERVA_CONTENT as C } from '../content'
+import { MAP_URL, PHONE_HREF, SITE_NAV, WHATSAPP_HREF } from './links'
 import { useAuth } from '../auth'
 import { pick, usePreferences } from './preferences'
 import Icon from '../ui/Icon'
 import servaLogo from '../assets/serva-logo-mark.png'
 import './site.css'
-
-export const MAP_URL = 'https://www.google.com/maps/search/?api=1&query=SERVA+Racket+Club+Othman+Naseef+Street+Dahyet+Al-Nakheel+Amman+Jordan'
-export const PHONE_HREF = 'tel:+962799086077'
-export const WHATSAPP_HREF = `https://wa.me/962${C.contact.whatsapp.slice(1)}`
-
-export const SITE_NAV = [
-  { to: '/courts', en: 'Courts', ar: 'الملاعب' },
-  { to: '/pricing', en: 'Pricing', ar: 'الأسعار' },
-  { to: '/matchmaking', en: 'Matches', ar: 'المباريات' },
-  { to: '/membership', en: 'Membership', ar: 'العضوية' },
-  { to: '/contact', en: 'Visit', ar: 'الزيارة' },
-]
 
 const COPY = {
   skip: { en: 'Skip to content', ar: 'انتقل إلى المحتوى' },
@@ -178,10 +167,13 @@ function MenuSheet({ open, onClose, returnFocusRef }) {
 export function SiteHeader({ overlay = false }) {
   const { locale } = usePreferences()
   const { user, logout } = useAuth()
-  const [menuOpen, setMenuOpen] = useState(false)
+  const location = useLocation()
+  // Open state is tied to the route it was opened on, so navigating closes it.
+  const [menuPath, setMenuPath] = useState(null)
+  const menuOpen = menuPath === location.pathname
+  const setMenuOpen = (open) => setMenuPath(open ? location.pathname : null)
   const [scrolled, setScrolled] = useState(false)
   const toggleRef = useRef(null)
-  const location = useLocation()
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 12)
@@ -189,9 +181,6 @@ export function SiteHeader({ overlay = false }) {
     window.addEventListener('scroll', onScroll, { passive: true })
     return () => window.removeEventListener('scroll', onScroll)
   }, [])
-
-  // Close the sheet when the route changes (back/forward included).
-  useEffect(() => { setMenuOpen(false) }, [location.pathname])
 
   const onPhoto = overlay && !scrolled
   return (
@@ -250,19 +239,19 @@ const FOOTER = {
   lede: { en: 'Padel, tennis and pickleball in Amman.', ar: 'بادل وتنس وبيكلبول في عمّان.' },
 }
 
-export function SiteFooter() {
+export function SiteFooter({ cta = true }) {
   const { locale } = usePreferences()
   const { user } = useAuth()
   return (
     <footer className="site-footer">
       <div className="container">
-        <div className="site-footer__cta">
+        {cta && <div className="site-footer__cta">
           <div>
             <h2 className="t-h1">{pick(locale, FOOTER.title)}</h2>
             <p className="t-lead">{pick(locale, FOOTER.body)}</p>
           </div>
           <Link className="btn btn--primary btn--lg" to="/book">{pick(locale, COPY.book)}<Arrow /></Link>
-        </div>
+        </div>}
         <div className="site-footer__grid">
           <div className="site-footer__brand">
             <Logo />
