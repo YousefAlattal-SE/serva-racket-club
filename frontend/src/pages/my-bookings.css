@@ -41,7 +41,6 @@
 .mb-count-pill span { color: var(--mb-muted); font-weight: 600; }
 .mb-booking-list { display: grid; gap: 12px; }
 .mb-booking-card { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 24px; min-width: 0; padding: 21px 24px; overflow: hidden; border: 1px solid var(--mb-line); border-radius: 4px; background: var(--mb-surface); color: var(--mb-ink); box-shadow: none; transition: border-color .2s ease, transform .2s ease, box-shadow .2s ease; }
-.mb-booking-card::before { content: ''; position: absolute; inset-block: 0; inset-inline-start: 0; width: 3px; background: var(--mb-blue); opacity: .9; }
 .mb-booking-card:hover { border-color: color-mix(in srgb, var(--mb-blue) 40%, var(--mb-line)); box-shadow: none; transform: translateY(-1px); }
 .mb-booking-main { display: flex; align-items: center; gap: 17px; min-width: 0; }
 .mb-sport-mark { display: grid; place-items: center; width: 48px; height: 48px; flex: 0 0 auto; border: 1px solid color-mix(in srgb, var(--mb-blue) 25%, var(--mb-line)); border-radius: 4px; color: var(--mb-blue); background: var(--mb-blue-soft); }
