@@ -1,20 +1,34 @@
+import { lazy, Suspense } from 'react'
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import { useAuth } from './auth'
 import { AuthProvider } from './AuthContext'
 import Layout from './Layout'
 import Home from './pages/Home'
-import Book from './pages/Book'
-import Login from './pages/Login'
-import MyBookings from './pages/MyBookings'
-import Register from './pages/Register'
-import ClubPage from './pages/ClubPage'
-import MatchmakingPage from './pages/Matchmaking'
-import MyMatchmaking from './pages/MyMatchmaking'
-import AdminLogin from './pages/AdminLogin'
-import AdminLayout from './admin/AdminLayout'
-import { AdminBookingsPage, AdminCourtsPage, AdminCustomersPage, AdminContactMessagesPage, AdminOverviewPage, AdminPricingPage } from './admin/AdminPages'
-import { AdminMatchmakingPage } from './admin/AdminMatchmakingPage'
 import Toaster from './ui/Toaster'
+
+/*
+  Every route except Home loads on demand, so a first visit downloads only the home page.
+  Admin screens (the heaviest code) never load for regular visitors.
+*/
+const Book = lazy(() => import('./pages/Book'))
+const Login = lazy(() => import('./pages/Login'))
+const Register = lazy(() => import('./pages/Register'))
+const MyBookings = lazy(() => import('./pages/MyBookings'))
+const ClubPage = lazy(() => import('./pages/ClubPage'))
+const MatchmakingPage = lazy(() => import('./pages/Matchmaking'))
+const MyMatchmaking = lazy(() => import('./pages/MyMatchmaking'))
+const AdminLogin = lazy(() => import('./pages/AdminLogin'))
+const AdminLayout = lazy(() => import('./admin/AdminLayout'))
+const adminPage = (name) => lazy(() => import('./admin/AdminPages').then((m) => ({ default: m[name] })))
+const AdminBookingsPage = adminPage('AdminBookingsPage')
+const AdminCourtsPage = adminPage('AdminCourtsPage')
+const AdminCustomersPage = adminPage('AdminCustomersPage')
+const AdminContactMessagesPage = adminPage('AdminContactMessagesPage')
+const AdminOverviewPage = adminPage('AdminOverviewPage')
+const AdminPricingPage = adminPage('AdminPricingPage')
+const AdminMatchmakingPage = lazy(() => import('./admin/AdminMatchmakingPage').then((m) => ({ default: m.AdminMatchmakingPage })))
+
+const routeFallback = <div className="page route-loading" role="status"><span className="spinner" /><span className="sr-only">Loading</span></div>
 
 function Protected({ children }) {
   const { user, loading } = useAuth()
@@ -37,6 +51,7 @@ export default function App() {
       <BrowserRouter>
         <AuthProvider>
           <Toaster />
+          <Suspense fallback={routeFallback}>
           <Routes>
             <Route path="/" element={<Home />} />
             <Route path="/courts" element={<ClubPage />} />
@@ -70,6 +85,7 @@ export default function App() {
 
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
+          </Suspense>
         </AuthProvider>
       </BrowserRouter>
   )
