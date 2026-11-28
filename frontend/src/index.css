@@ -1,212 +1,68 @@
-@import url('https://fonts.googleapis.com/css2?family=Albert+Sans:wght@400..600&family=IBM+Plex+Sans+Arabic:wght@400;500&display=swap');
+@import "./styles/tokens.css";
 @import "tailwindcss";
+@import "./styles/base.css";
 
 /*
-  App tokens for the booking, account and admin screens. The same palette as the public site
-  (public/assets/site.css): the clubhouse white, the limestone terrace, the logo's court blue.
-  The older names (--blue, --surface-2, --display, --page ...) are kept as aliases so every
-  screen's own stylesheet picks the palette up.
+  Tailwind reads the same tokens, so a utility class never drifts from the design system.
+*/
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-text: var(--text);
+  --color-muted: var(--text-muted);
+  --color-dim: var(--text-dim);
+  --color-line: var(--line);
+  --color-brand: var(--brand);
+  --color-brand-ink: var(--brand-ink);
+  --color-peak: var(--peak);
+  --color-danger: var(--danger);
+  --color-success: var(--success);
+  --font-display: var(--font-display);
+  --font-sans: var(--font-body);
+  --radius-sm: var(--radius-sm);
+  --radius-md: var(--radius-md);
+  --radius-lg: var(--radius-lg);
+  --ease-out: var(--ease-out);
+  --ease-in-out: var(--ease-in-out);
+}
+
+/*
+  Aliases for the stylesheets that predate the token system (matchmaking, my bookings,
+  admin). They point at tokens, so those screens follow the theme until each is rebuilt.
 */
 :root {
-  --brand: #015fa7;
-  --brand-dark: #014a85;
-  --brand-light: #3d8fd1;
-  --brand-tint: #e3edf6;
-  --bg: #f7f6f3;
+  --brand-dark: var(--brand-press);
+  --brand-light: var(--brand-ink);
   --page: var(--bg);
-  --surface: #ffffff;
-  --surface-2: #f0ede6;
-  --surface-3: #ece6db;
-  --text: #0f1b2d;
   --ink: var(--text);
-  --muted: #5d6673;
-  --dim: #7a828d;
-  --line: #e2ddd3;
-  --line-2: #d3ccbf;
-  --line-strong: #c4bcad;
+  --muted: var(--text-muted);
+  --dim: var(--text-dim);
+  --line-2: var(--line-strong);
   --blue: var(--brand);
-  --blue-dark: var(--brand-dark);
-  --blue-2: var(--brand-light);
+  --blue-dark: var(--brand-press);
+  --blue-2: var(--brand-ink);
   --blue-3: var(--brand-tint);
-  --shadow: none;
-  --radius: 4px;
-  --font-display: 'Albert Sans', system-ui, sans-serif;
-  --font-body: 'Albert Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --shadow: var(--shadow-md);
+  --radius: var(--radius-sm);
   --display: var(--font-display);
   --body: var(--font-body);
 }
-:root[data-theme='dark'] {
-  --brand: #5aa6e6;
-  --brand-dark: #3f8dcf;
-  --brand-light: #86bdec;
-  --brand-tint: #1a3350;
-  --bg: #0f1b2d;
-  --surface: #15243a;
-  --surface-2: #1b2c45;
-  --surface-3: #223452;
-  --text: #f2f1ec;
-  --muted: #a3acb8;
-  --dim: #8590a0;
-  --line: #26374f;
-  --line-2: #31445f;
-  --line-strong: #3d5270;
-}
-:root[dir='rtl'] {
-  --font-display: 'IBM Plex Sans Arabic', 'Albert Sans', system-ui, sans-serif;
-  --font-body: 'IBM Plex Sans Arabic', 'Albert Sans', system-ui, sans-serif;
-}
 
-html, body, #root { min-height: 100%; }
-* { box-sizing: border-box; }
-body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--font-body); -webkit-font-smoothing: antialiased; }
-h1, h2, h3 { font-family: var(--font-display); font-weight: 500; letter-spacing: -0.02em; }
-a { color: var(--brand); }
-.muted { color: var(--muted); margin: 0; }
-.page { max-width: 1100px; margin: 0 auto; padding: 32px 24px 64px; }
-.display { font-family: var(--font-display); font-weight: 600; letter-spacing: -0.035em; line-height: 1.05; font-size: clamp(2rem, 5vw, 3.1rem); margin: 14px 0 10px; }
-.accent { color: var(--brand); }
-.eyebrow { display: inline-block; font-size: 0.68rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); background: #eef1f6; border: 1px solid var(--line); border-radius: 4px; padding: 4px 11px; }
-.lead { max-width: 520px; margin-bottom: 24px; }
-.topbar { position: sticky; top: 0; z-index: 10; background: rgba(255, 255, 255, 0.88); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
-.topbar-inner { max-width: 1100px; margin: 0 auto; padding: 10px 24px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
-.brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--text); font-family: var(--font-display); font-weight: 600; font-size: 1.1rem; }
-.brand img { width: 36px; height: 36px; border-radius: 4px; }
-.user { display: flex; align-items: center; gap: 10px; font-size: 0.9rem; }
-.avatar { width: 32px; height: 32px; border-radius: 50%; background: var(--brand-tint); color: var(--brand); display: grid; place-items: center; font-weight: 500; }
-button.primary { padding: 12px 22px; background: var(--brand); color: #fff; border: 0; border-radius: 4px; font: inherit; font-weight: 600; cursor: pointer; box-shadow: none; transition: background 0.15s; }
-button.primary:hover { background: var(--brand-dark); }
-button.primary:disabled { opacity: 0.6; cursor: default; box-shadow: none; }
-button.pill { padding: 8px 16px; border-radius: 4px; border: 1px solid var(--line); background: #fff; font: inherit; font-size: 0.88rem; font-weight: 500; cursor: pointer; }
-button.pill:hover { background: #f1f4f9; }
-button.link { background: none; border: 0; color: var(--brand); cursor: pointer; font: inherit; font-weight: 500; }
-input { padding: 12px 14px; border: 1px solid var(--line); border-radius: 4px; font: inherit; background: #fff; }
-input:focus { outline: 2px solid rgba(1, 95, 167, 0.25); border-color: var(--brand); }
-.error { color: #b3261e; background: #fdecea; padding: 10px 14px; border-radius: 4px; }
-.auth { max-width: 400px; margin: 8vh auto; padding: 36px 32px; background: #fff; border: 1px solid var(--line); border-radius: 4px; box-shadow: none; display: flex; flex-direction: column; gap: 12px; }
-.auth-logo { width: 52px; height: 52px; border-radius: 4px; }
-.auth h1 { margin: 8px 0 0; font-size: 1.9rem; font-weight: 600; letter-spacing: -0.03em; }
-@media (max-width: 640px) { .user-name, .brand span { display: none; } }
+/* App-screen container used by Layout and the route guard's loading state */
+.page { max-width: var(--container); margin: 0 auto; padding: var(--space-6) var(--gutter) var(--space-9); }
 
-/* Authentication pages: shared language/theme controls and RTL support */
-.auth-form {
-  width: min(100% - 32px, 400px);
-  margin: 7rem auto 2rem;
-  padding: 36px 32px;
-  gap: 14px;
-  text-align: start;
+/* Legacy primary button still used by the matchmaking screens */
+button.primary {
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2);
+  min-height: var(--tap); padding: 0 var(--space-5);
+  border: 0; border-radius: var(--radius-sm);
+  background: var(--brand); color: var(--on-brand);
+  font-weight: var(--weight-semibold);
+  transition: transform var(--dur-press) var(--ease-out), background-color var(--dur-fast) var(--ease-out);
 }
-.auth-form h1,
-.auth-form > .muted,
-.auth-form .auth-switch-prompt {
-  text-align: start;
-}
-.auth-form .auth-switch-prompt {
-  line-height: 1.7;
-  overflow-wrap: anywhere;
-}
-.auth-form input {
-  width: 100%;
-  min-width: 0;
-  text-align: start;
-  direction: inherit;
-}
-.auth-form input[type='email'],
-.auth-form input[type='password'],
-.auth-form input[type='tel'] {
-  direction: ltr;
-  text-align: left;
-}
-.auth-form .primary {
-  width: 100%;
-  min-height: 46px;
-}
-.auth-form .error {
-  line-height: 1.65;
-  overflow-wrap: anywhere;
-  text-align: start;
-}
-.auth-page-controls {
-  position: fixed;
-  top: 16px;
-  right: 16px;
-  z-index: 20;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-.auth-control {
-  min-width: 38px;
-  height: 38px;
-  padding: 0 12px;
-  border: 1px solid var(--tbb-auth-border, var(--line, #d8dfe9));
-  border-radius: 4px;
-  background: var(--tbb-auth-card, var(--surface, #fff));
-  color: var(--text, #0b1220);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  font: inherit;
-  font-size: 0.82rem;
-  font-weight: 500;
-  line-height: 1;
-  cursor: pointer;
-  box-shadow: none;
-  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
-}
-.auth-control:hover {
-  transform: translateY(-1px);
-  border-color: var(--brand, #015fa7);
-}
-.auth-control:focus-visible {
-  outline: 3px solid rgba(1, 95, 167, 0.3);
-  outline-offset: 2px;
-}
-.auth-language-toggle {
-  min-width: 74px;
-}
-.auth-form--rtl {
-  direction: rtl;
-}
-:root[dir='rtl'] .auth-form {
-  font-family: var(--font-body);
-}
-:root[dir='rtl'] .auth-form h1 {
-  letter-spacing: 0;
-  line-height: 1.45;
-}
-:root[dir='rtl'] .auth-form .accent {
-  letter-spacing: 0;
-}
-:root[dir='rtl'] .auth-form input:not([type='email']):not([type='password']):not([type='tel']) {
-  text-align: right;
-}
-:root[data-theme='dark'] .auth-control {
-  background: var(--tbb-auth-card, #111b2f);
-  border-color: var(--tbb-auth-border, rgba(255, 255, 255, 0.11));
-  color: var(--text, #f3f7ff);
-  box-shadow: none;
-}
-@media (max-width: 480px) {
-  .auth-form {
-    width: calc(100% - 28px);
-    padding: 28px 22px;
-    margin-top: 5.5rem;
-    margin-bottom: 1.5rem;
-  }
-  .auth-form h1 {
-    font-size: 1.7rem;
-  }
-  .auth-page-controls {
-    top: 12px;
-    right: 12px;
-    gap: 6px;
-  }
-  .auth-control {
-    height: 36px;
-    min-width: 36px;
-  }
-  .auth-language-toggle {
-    min-width: 68px;
-  }
-}
+button.primary:active:not(:disabled) { transform: scale(0.97); background: var(--brand-press); }
+button.primary:disabled { opacity: 0.5; }
+@media (hover: hover) and (pointer: fine) { button.primary:hover:not(:disabled) { background: var(--brand-hover); } }
+
+.route-loading { display: grid; place-items: center; min-height: 50vh; }

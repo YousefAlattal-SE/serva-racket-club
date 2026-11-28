@@ -1,119 +1,318 @@
 /*
-  The public site's header, footer and phone action bar, shared by Home and ClubPage.
-  Markup follows the design kit (public/assets/system.css): header.nav, footer.closing,
-  nav.actionbar. Links only; no data or auth logic.
+  The one header, mobile menu sheet and footer for every public and member screen.
+  Links and preferences only: auth state is read (to show "My bookings" or "Log in") and
+  logout calls the existing AuthContext function; nothing else about auth changes here.
 */
+import { useEffect, useId, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { Link } from 'react-router-dom'
+import { Link, NavLink, useLocation } from 'react-router-dom'
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import { SERVA_CONTENT as C } from '../content'
+import { useAuth } from '../auth'
+import { pick, usePreferences } from './preferences'
+import Icon from '../ui/Icon'
 import servaLogo from '../assets/serva-logo-mark.png'
+import './site.css'
 
 export const MAP_URL = 'https://www.google.com/maps/search/?api=1&query=SERVA+Racket+Club+Othman+Naseef+Street+Dahyet+Al-Nakheel+Amman+Jordan'
+export const PHONE_HREF = 'tel:+962799086077'
+export const WHATSAPP_HREF = `https://wa.me/962${C.contact.whatsapp.slice(1)}`
 
 export const SITE_NAV = [
-  { id: 'courts', en: 'Courts', ar: 'الملاعب' },
-  { id: 'rates', en: 'Prices', ar: 'الأسعار' },
-  { id: 'matchmaking', en: 'Matches', ar: 'المباريات' },
-  { id: 'visit', en: 'Visit', ar: 'الزيارة' },
-  { id: 'questions', en: 'Contact', ar: 'تواصل' },
+  { to: '/courts', en: 'Courts', ar: 'الملاعب' },
+  { to: '/pricing', en: 'Pricing', ar: 'الأسعار' },
+  { to: '/matchmaking', en: 'Matches', ar: 'المباريات' },
+  { to: '/membership', en: 'Membership', ar: 'العضوية' },
+  { to: '/contact', en: 'Visit', ar: 'الزيارة' },
 ]
 
-const say = (locale, value) => value?.[locale] ?? value?.en ?? value
+const COPY = {
+  skip: { en: 'Skip to content', ar: 'انتقل إلى المحتوى' },
+  main: { en: 'Main', ar: 'القائمة الرئيسية' },
+  home: { en: 'SERVA Racket Club, home', ar: 'نادي سيرفا، الصفحة الرئيسية' },
+  book: { en: 'Book a court', ar: 'احجز ملعبًا' },
+  menu: { en: 'Open menu', ar: 'فتح القائمة' },
+  close: { en: 'Close menu', ar: 'إغلاق القائمة' },
+  lang: { en: 'العربية', ar: 'English' },
+  langLabel: { en: 'Switch to Arabic', ar: 'Switch to English' },
+  themeToNight: { en: 'Switch to night colours', ar: 'التبديل إلى الألوان الليلية' },
+  themeToDay: { en: 'Switch to day colours', ar: 'التبديل إلى الألوان النهارية' },
+  myBookings: { en: 'My bookings', ar: 'حجوزاتي' },
+  myMatches: { en: 'My matches', ar: 'مبارياتي' },
+  login: { en: 'Log in', ar: 'تسجيل الدخول' },
+  register: { en: 'Create an account', ar: 'إنشاء حساب' },
+  logout: { en: 'Log out', ar: 'تسجيل الخروج' },
+}
 
+/* Mirrored in RTL by Icon's .flip-rtl. Kept as a named export for older imports. */
 export function Arrow() {
+  return <Icon name="arrow" className="btn__arrow" />
+}
+
+export function Logo({ onNavigate }) {
+  const { locale } = usePreferences()
   return (
-    <svg className="m-arrow" viewBox="0 0 12 12" aria-hidden="true">
-      <path className="m-arrow__stem" d="M1 6h8" />
-      <path className="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5" />
-    </svg>
-  )
-}
-
-function ThemeGlyph({ dark }) {
-  return dark ? (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" aria-hidden="true"><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M18.4 5.6 17 7M7 17l-1.4 1.4M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10z" /></svg>
-  ) : (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" aria-hidden="true"><path d="M20 14.7A8 8 0 0 1 9.3 4 8 8 0 1 0 20 14.7z" /></svg>
-  )
-}
-
-function scrollHome() {
-  // A Link to the current route does not reset scroll automatically.
-  // Scroll to the top when the logo is clicked, including on the homepage itself.
-  window.scrollTo({ top: 0, left: 0, behavior: 'smooth' })
-}
-
-export function Logo() {
-  return (
-    <Link className="nav__logo" to="/" onClick={scrollHome} aria-label="SERVA Racket Club home">
-      <span className="logo-tile"><img src={servaLogo} alt="" /></span>SERVA
+    <Link
+      className="logo"
+      to="/"
+      aria-label={pick(locale, COPY.home)}
+      onClick={() => { window.scrollTo({ top: 0 }); onNavigate?.() }}
+    >
+      <img className="logo__mark" src={servaLogo} alt="" width="36" height="36" />
+      <span className="logo__word">SERVA</span>
     </Link>
   )
 }
 
-/* base: '' on the home page (in-page anchors), '/' on the club pages (anchors on the home page) */
-export function SiteHeader({ locale = 'en', base = '', theme, onLocale, onTheme }) {
-  const en = locale === 'en'
+function Preferences({ compact = false }) {
+  const { locale, theme, toggleLocale, toggleTheme } = usePreferences()
   return (
-    <header className="nav nav--split">
-      <div className="wrap nav__bar">
-        <a className="skip-link" href="#top">{en ? 'Skip to content' : 'انتقل إلى المحتوى'}</a>
-        <nav className="nav__links" aria-label={en ? 'Main' : 'القائمة الرئيسية'}>
-          {SITE_NAV.map((item) => <div className="nav__item" key={item.id}><a className="nav__link" href={`${base}#${item.id}`}>{say(locale, item)}</a></div>)}
-        </nav>
-        <Logo />
-        <div className="nav__actions">
-          {onLocale && <button type="button" className="btn btn--secondary nav__tool" onClick={onLocale} aria-label={en ? 'Switch to Arabic' : 'التبديل إلى الإنجليزية'}>{en ? 'AR' : 'EN'}</button>}
-          {onTheme && <button type="button" className="btn btn--secondary nav__tool" onClick={onTheme} aria-label={en ? 'Switch colour scheme' : 'تبديل الألوان'}><ThemeGlyph dark={theme === 'dark'} /></button>}
-          <Link className="btn btn--primary" to="/book">{en ? 'Book a court' : 'احجز ملعبًا'}</Link>
-        </div>
-        <button className="nav__toggle" type="button" aria-expanded="false" aria-label={en ? 'Menu' : 'القائمة'}>
-          <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 5h14M2 13h14" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" /></svg>
-        </button>
-      </div>
-    </header>
+    <div className={`prefs${compact ? ' prefs--compact' : ''}`}>
+      <button type="button" className="btn btn--ghost btn--sm prefs__lang" onClick={toggleLocale} aria-label={pick(locale, COPY.langLabel)} lang={locale === 'en' ? 'ar' : 'en'}>
+        {pick(locale, COPY.lang)}
+      </button>
+      <button type="button" className="btn btn--ghost btn--sm btn--icon" onClick={toggleTheme} aria-label={pick(locale, theme === 'dark' ? COPY.themeToDay : COPY.themeToNight)}>
+        <Icon name={theme === 'dark' ? 'sun' : 'moon'} />
+      </button>
+    </div>
   )
 }
 
-export function SiteFooter({ locale = 'en', base = '' }) {
-  const en = locale === 'en'
-  const bookLabel = en ? 'Book a court' : 'احجز ملعبًا'
-  return (
-    <footer className="footer closing" id="contact" aria-labelledby="close-h">
-      <div className="wrap">
-        <div className="closing__cta close--type ground-brand">
-          <div className="section-head">
-            <h2 id="close-h">{bookLabel}</h2>
-            <p>{en ? 'Open every day until 2 AM.' : 'مفتوح يوميًا حتى 2 صباحًا.'}</p>
-          </div>
-          <Link className="btn btn--primary btn--xl btn--wide" to="/book">{bookLabel}<Arrow /></Link>
-        </div>
-        <div className="closing__links">
-          <div className="grid">
-            <div className="span-4 stack-4">
-              <Logo />
-              <p className="footer__lede">{en ? 'Padel, tennis and pickleball courts in Amman.' : 'ملاعب بادل وتنس وبيكلبول في عمّان.'}</p>
+function MenuSheet({ open, onClose, returnFocusRef }) {
+  const { locale, isArabic } = usePreferences()
+  const { user, logout } = useAuth()
+  const reduce = useReducedMotion()
+  const closeRef = useRef(null)
+  const panelRef = useRef(null)
+  const titleId = useId()
+
+  useEffect(() => {
+    if (!open) return undefined
+    const returnTo = returnFocusRef.current
+    const { overflow } = document.body.style
+    document.body.style.overflow = 'hidden'
+    const raf = requestAnimationFrame(() => closeRef.current?.focus())
+    const onKey = (event) => {
+      if (event.key === 'Escape') { onClose(); return }
+      if (event.key !== 'Tab' || !panelRef.current) return
+      const focusable = panelRef.current.querySelectorAll('a[href], button:not([disabled])')
+      const first = focusable[0]
+      const last = focusable[focusable.length - 1]
+      if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus() }
+      else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus() }
+    }
+    document.addEventListener('keydown', onKey)
+    return () => {
+      cancelAnimationFrame(raf)
+      document.body.style.overflow = overflow
+      document.removeEventListener('keydown', onKey)
+      returnTo?.focus()
+    }
+  }, [open, onClose, returnFocusRef])
+
+  // The sheet enters from the side the menu button sits on: inline-end.
+  const off = isArabic ? '-100%' : '100%'
+  const panelMotion = reduce
+    ? { initial: { opacity: 0 }, animate: { opacity: 1 }, exit: { opacity: 0 }, transition: { duration: 0.18 } }
+    : {
+        initial: { transform: `translateX(${off})` },
+        animate: { transform: 'translateX(0%)', transition: { duration: 0.42, ease: [0.32, 0.72, 0, 1] } },
+        exit: { transform: `translateX(${off})`, transition: { duration: 0.26, ease: [0.32, 0.72, 0, 1] } },
+      }
+
+  return createPortal(
+    <AnimatePresence>
+      {open && (
+        <div className="sheet-root" key="menu">
+          <motion.div
+            className="sheet-backdrop"
+            onClick={onClose}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1, transition: { duration: 0.24, ease: [0.23, 1, 0.32, 1] } }}
+            exit={{ opacity: 0, transition: { duration: 0.2 } }}
+          />
+          <motion.div ref={panelRef} className="sheet" role="dialog" aria-modal="true" aria-labelledby={titleId} {...panelMotion}>
+            <div className="sheet__head">
+              <h2 id={titleId} className="sr-only">{pick(locale, COPY.main)}</h2>
+              <Logo onNavigate={onClose} />
+              <button ref={closeRef} type="button" className="btn btn--ghost btn--icon" onClick={onClose} aria-label={pick(locale, COPY.close)}>
+                <Icon name="close" />
+              </button>
             </div>
-            <div className="span-2 footer__col"><h3>{en ? 'Club' : 'النادي'}</h3><ul>{SITE_NAV.slice(0, 3).map((item) => <li key={item.id}><a href={`${base}#${item.id}`}>{say(locale, item)}</a></li>)}</ul></div>
-            <div className="span-3 footer__col"><h3>{en ? 'Visit' : 'الزيارة'}</h3><ul><li><a href={MAP_URL} target="_blank" rel="noreferrer">{en ? 'Othman Naseef Street' : 'شارع عثمان نصيف'}</a></li><li><a href="tel:+962799086077">{C.contact.phone}</a></li></ul></div>
-            <div className="span-3 footer__col"><h3>{en ? 'Account' : 'الحساب'}</h3><ul><li><Link to="/bookings">{en ? 'My bookings' : 'حجوزاتي'}</Link></li><li><Link to="/login">{en ? 'Log in' : 'تسجيل الدخول'}</Link></li></ul></div>
+            <nav className="sheet__nav" aria-label={pick(locale, COPY.main)}>
+              <ul role="list">
+                {SITE_NAV.map((item) => (
+                  <li key={item.to}><NavLink to={item.to} onClick={onClose} className="sheet__link">{pick(locale, item)}</NavLink></li>
+                ))}
+              </ul>
+            </nav>
+            <div className="sheet__account">
+              {user ? (
+                <>
+                  <NavLink to="/bookings" onClick={onClose} className="sheet__minor">{pick(locale, COPY.myBookings)}</NavLink>
+                  <NavLink to="/my-matchmaking" onClick={onClose} className="sheet__minor">{pick(locale, COPY.myMatches)}</NavLink>
+                  <button type="button" className="sheet__minor sheet__logout" onClick={() => { logout(); onClose() }}>
+                    {pick(locale, COPY.logout)} <Icon name="logout" />
+                  </button>
+                </>
+              ) : (
+                <>
+                  <NavLink to="/login" onClick={onClose} className="sheet__minor">{pick(locale, COPY.login)}</NavLink>
+                  <NavLink to="/register" onClick={onClose} className="sheet__minor">{pick(locale, COPY.register)}</NavLink>
+                </>
+              )}
+            </div>
+            <div className="sheet__foot">
+              <Link className="btn btn--primary btn--lg btn--block" to="/book" onClick={onClose}>{pick(locale, COPY.book)}<Arrow /></Link>
+              <Preferences />
+            </div>
+          </motion.div>
+        </div>
+      )}
+    </AnimatePresence>,
+    document.body,
+  )
+}
+
+/* overlay: the header sits on the hero photo until the page scrolls (Home). */
+export function SiteHeader({ overlay = false }) {
+  const { locale } = usePreferences()
+  const { user, logout } = useAuth()
+  const [menuOpen, setMenuOpen] = useState(false)
+  const [scrolled, setScrolled] = useState(false)
+  const toggleRef = useRef(null)
+  const location = useLocation()
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 12)
+    onScroll()
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => window.removeEventListener('scroll', onScroll)
+  }, [])
+
+  // Close the sheet when the route changes (back/forward included).
+  useEffect(() => { setMenuOpen(false) }, [location.pathname])
+
+  const onPhoto = overlay && !scrolled
+  return (
+    <>
+      <a className="skip-link" href="#main">{pick(locale, COPY.skip)}</a>
+      <header className={`site-header${overlay ? ' site-header--overlay' : ''}${onPhoto ? ' site-header--on-photo' : ''}${scrolled ? ' is-scrolled' : ''}`}>
+        <div className="container site-header__bar">
+          <Logo />
+          <nav className="site-header__nav" aria-label={pick(locale, COPY.main)}>
+            <ul role="list">
+              {SITE_NAV.map((item) => (
+                <li key={item.to}><NavLink to={item.to} className="site-header__link">{pick(locale, item)}</NavLink></li>
+              ))}
+            </ul>
+          </nav>
+          <div className="site-header__actions">
+            <Preferences compact />
+            {user ? (
+              <>
+                <NavLink to="/bookings" className="site-header__link site-header__account">{pick(locale, COPY.myBookings)}</NavLink>
+                <button type="button" className="btn btn--ghost btn--sm btn--icon site-header__account" onClick={logout} aria-label={pick(locale, COPY.logout)}>
+                  <Icon name="logout" />
+                </button>
+              </>
+            ) : (
+              <NavLink to="/login" className="site-header__link site-header__account">{pick(locale, COPY.login)}</NavLink>
+            )}
+            <Link className="btn btn--primary site-header__book" to="/book">{pick(locale, COPY.book)}</Link>
+            <button
+              ref={toggleRef}
+              type="button"
+              className="btn btn--ghost btn--icon site-header__toggle"
+              aria-label={pick(locale, COPY.menu)}
+              aria-expanded={menuOpen}
+              aria-haspopup="dialog"
+              onClick={() => setMenuOpen(true)}
+            >
+              <Icon name="menu" />
+            </button>
           </div>
-          <div className="footer__legal">
-            <span>&copy; {new Date().getFullYear()} SERVA Racket Club</span>
-            <a href="https://servaclub.com" target="_blank" rel="noreferrer">{C.contact.website}</a>
+        </div>
+      </header>
+      <MenuSheet open={menuOpen} onClose={() => setMenuOpen(false)} returnFocusRef={toggleRef} />
+    </>
+  )
+}
+
+const FOOTER = {
+  title: { en: 'Lights on until 2 AM.', ar: 'الأضواء مضاءة حتى 2 صباحًا.' },
+  body: { en: 'Book any of seven courts by the hour, up to a week ahead.', ar: 'احجز أيًّا من الملاعب السبعة بالساعة، حتى أسبوع مسبقًا.' },
+  club: { en: 'Club', ar: 'النادي' },
+  visit: { en: 'Visit', ar: 'الزيارة' },
+  account: { en: 'Account', ar: 'الحساب' },
+  street: { en: 'Othman Naseef Street, Dahyet Al-Nakheel', ar: 'شارع عثمان نصيف، ضاحية النخيل' },
+  hours: { en: 'Every day, 8 AM to 2 AM', ar: 'يوميًا، 8 صباحًا حتى 2 صباحًا' },
+  lede: { en: 'Padel, tennis and pickleball in Amman.', ar: 'بادل وتنس وبيكلبول في عمّان.' },
+}
+
+export function SiteFooter() {
+  const { locale } = usePreferences()
+  const { user } = useAuth()
+  return (
+    <footer className="site-footer">
+      <div className="container">
+        <div className="site-footer__cta">
+          <div>
+            <h2 className="t-h1">{pick(locale, FOOTER.title)}</h2>
+            <p className="t-lead">{pick(locale, FOOTER.body)}</p>
           </div>
+          <Link className="btn btn--primary btn--lg" to="/book">{pick(locale, COPY.book)}<Arrow /></Link>
+        </div>
+        <div className="site-footer__grid">
+          <div className="site-footer__brand">
+            <Logo />
+            <p className="t-small">{pick(locale, FOOTER.lede)}</p>
+          </div>
+          <div>
+            <h3 className="t-label">{pick(locale, FOOTER.club)}</h3>
+            <ul role="list">{SITE_NAV.slice(0, 4).map((item) => <li key={item.to}><Link to={item.to}>{pick(locale, item)}</Link></li>)}</ul>
+          </div>
+          <div>
+            <h3 className="t-label">{pick(locale, FOOTER.visit)}</h3>
+            <ul role="list">
+              <li><a href={MAP_URL} target="_blank" rel="noreferrer">{pick(locale, FOOTER.street)}</a></li>
+              <li><a href={PHONE_HREF}><bdi dir="ltr">{C.contact.phone}</bdi></a> · <a href={WHATSAPP_HREF} target="_blank" rel="noreferrer">WhatsApp</a></li>
+              <li className="t-small">{pick(locale, FOOTER.hours)}</li>
+            </ul>
+          </div>
+          <div>
+            <h3 className="t-label">{pick(locale, FOOTER.account)}</h3>
+            <ul role="list">
+              {user ? (
+                <>
+                  <li><Link to="/bookings">{pick(locale, COPY.myBookings)}</Link></li>
+                  <li><Link to="/my-matchmaking">{pick(locale, COPY.myMatches)}</Link></li>
+                </>
+              ) : (
+                <>
+                  <li><Link to="/login">{pick(locale, COPY.login)}</Link></li>
+                  <li><Link to="/register">{pick(locale, COPY.register)}</Link></li>
+                </>
+              )}
+            </ul>
+          </div>
+        </div>
+        <div className="site-footer__legal t-small">
+          <span>&copy; {new Date().getFullYear()} SERVA Racket Club</span>
+          <a href="https://servaclub.com" target="_blank" rel="noreferrer">{C.contact.website}</a>
         </div>
       </div>
     </footer>
   )
 }
 
-export function ActionBar({ locale = 'en' }) {
-  const en = locale === 'en'
+/* Phone-only booking bar; the page decides when it shows (after the hero). */
+export function ActionBar({ visible }) {
+  const { locale } = usePreferences()
   return createPortal(
-    <nav className="actionbar" aria-label={en ? 'Quick actions' : 'إجراءات سريعة'}>
-      <Link className="btn btn--primary" to="/book">{en ? 'Book a court' : 'احجز ملعبًا'}</Link>
-    </nav>,
+    <div className={`actionbar${visible ? ' is-visible' : ''}`} aria-hidden={!visible}>
+      <Link className="btn btn--primary btn--lg btn--block" to="/book" tabIndex={visible ? undefined : -1}>{pick(locale, COPY.book)}<Arrow /></Link>
+    </div>,
     document.body,
   )
 }

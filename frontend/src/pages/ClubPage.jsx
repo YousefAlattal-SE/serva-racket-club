@@ -8,7 +8,6 @@ import { useEffect, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { SERVA_CONTENT as C } from '../content'
 import api from '../api'
-import useSiteKit from '../site/useSiteKit'
 import { ActionBar, Arrow, MAP_URL, SiteFooter, SiteHeader } from '../site/SiteChrome'
 
 const PHOTO = {
@@ -216,7 +215,6 @@ export default function ClubPage() {
   const path = useLocation().pathname
   const [livePricing, setLivePricing] = useState({})
 
-  useSiteKit()
 
   useEffect(() => {
     let live = true

@@ -1,4 +1,4 @@
-import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
+import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import { useAuth } from './auth'
 import { AuthProvider } from './AuthContext'
 import Layout from './Layout'
@@ -14,11 +14,14 @@ import AdminLogin from './pages/AdminLogin'
 import AdminLayout from './admin/AdminLayout'
 import { AdminBookingsPage, AdminCourtsPage, AdminCustomersPage, AdminContactMessagesPage, AdminOverviewPage, AdminPricingPage } from './admin/AdminPages'
 import { AdminMatchmakingPage } from './admin/AdminMatchmakingPage'
+import Toaster from './ui/Toaster'
 
 function Protected({ children }) {
   const { user, loading } = useAuth()
-  if (loading) return <p className="page muted">Loading...</p>
-  return user ? children : <Navigate to="/login" replace />
+  const location = useLocation()
+  if (loading) return <div className="page route-loading" role="status"><span className="spinner" /><span className="sr-only">Loading</span></div>
+  // Remember where the visitor was going (with ?sport=&date=) so login can send them back.
+  return user ? children : <Navigate to="/login" replace state={{ from: location }} />
 }
 
 function AdminProtected() {
@@ -33,6 +36,7 @@ export default function App() {
   return (
       <BrowserRouter>
         <AuthProvider>
+          <Toaster />
           <Routes>
             <Route path="/" element={<Home />} />
             <Route path="/courts" element={<ClubPage />} />

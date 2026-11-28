@@ -19,7 +19,6 @@ import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { SERVA_CONTENT as C } from '../content'
 import api from '../api'
-import useSiteKit from '../site/useSiteKit'
 import { ActionBar, Arrow, MAP_URL, SiteFooter, SiteHeader } from '../site/SiteChrome'
 
 const T = (locale, value) => value?.[locale] ?? value?.en ?? value
@@ -60,7 +59,6 @@ export default function Home() {
   const [contactError, setContactError] = useState('')
   const [booking, setBooking] = useState({ sport: 'padel', date: '', time: '19:00' })
 
-  useSiteKit()
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme
