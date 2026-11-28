@@ -1,8 +1,9 @@
 import { useEffect, useState, useCallback } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import api, { errorMessage } from '../api'
 import { useAuth } from '../auth'
 import './matchmaking.css'
+import { WHATSAPP_HREF } from '../site/links'
 
 // ─── Helpers ───────────────────────────────────────────────────────────────────
 
@@ -285,9 +286,8 @@ export default function MatchmakingPage() {
     <div className="mm-page">
       <div className="mm-hero">
         <div className="mm-hero-inner">
-          <div className="mm-hero-eyebrow">SERVA RACKET CLUB · MATCHMAKING</div>
-          <h1>Find Your<br />Next Match</h1>
-          <p>Browse upcoming organised matches across Padel, Tennis, and Pickleball. Reserve your spot and pay at the club.</p>
+          <h1>Find a match</h1>
+          <p>Short a player, or want a game at your level? Take one spot in an open padel, tennis or pickleball match and pay your share at the club.</p>
         </div>
       </div>
 
@@ -344,6 +344,12 @@ export default function MatchmakingPage() {
               <div className="mm-state-icon"><Icon name="trophy" size={24} /></div>
               <strong>No upcoming matches</strong>
               <p>{sportFilter || skillFilter ? 'Try adjusting your filters.' : 'Check back soon for new organised matches.'}</p>
+              {!sportFilter && !skillFilter && (
+                <div className="mm-state-actions">
+                  <Link className="btn btn--primary" to="/book">Book a court instead</Link>
+                  <a className="btn btn--secondary" href={WHATSAPP_HREF} target="_blank" rel="noreferrer">Ask the club on WhatsApp</a>
+                </div>
+              )}
             </div>
           )}
           {!loading && !error && matches.map(match => (

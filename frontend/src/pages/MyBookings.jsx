@@ -5,8 +5,8 @@ import './my-bookings.css'
 const COPY = {
     en: {
         tag: 'YOUR BOOKINGS',
-        title: 'Your courts,',
-        titleAccent: 'your time.',
+        title: 'My',
+        titleAccent: 'bookings',
         intro: 'Everything you have booked, in one place. Keep track of your next session and revisit past games.',
         upcoming: 'Upcoming',
         history: 'History',
@@ -40,8 +40,8 @@ const COPY = {
     },
     ar: {
         tag: 'حجوزاتي',
-        title: 'ملاعبك،',
-        titleAccent: 'على وقتك.',
+        title: 'حجوزاتي',
+        titleAccent: '',
         intro: 'كل حجوزاتك في مكان واحد. تابع جلستك القادمة وراجع مبارياتك السابقة بسهولة.',
         upcoming: 'الحجوزات القادمة',
         history: 'سجل الحجوزات',
@@ -301,8 +301,7 @@ export default function MyBookings() {
         <section className="my-bookings-page" dir={isArabic ? 'rtl' : 'ltr'} lang={locale}>
             <header className="mb-page-hero">
                 <div className="mb-hero-copy">
-                    <span className="mb-page-tag"><span className="mb-page-tag-dot" />{copy.tag}</span>
-                    <h1>{copy.title}<br /><span>{copy.titleAccent}</span></h1>
+                    <h1>{`${copy.title} ${copy.titleAccent}`.trim()}</h1>
                     <p>{copy.intro}</p>
                 </div>
                 <aside className="mb-hero-summary" aria-label={copy.upcomingCount}>
@@ -317,7 +316,6 @@ export default function MyBookings() {
             <section className="mb-bookings-section" aria-labelledby="mb-upcoming-title">
                 <div className="mb-section-heading">
                     <div>
-                        <span className="mb-section-kicker">01 / {isArabic ? 'القادم' : 'NEXT UP'}</span>
                         <h2 id="mb-upcoming-title">{copy.upcoming}</h2>
                         <p>{copy.upcomingHint}</p>
                     </div>
@@ -335,7 +333,6 @@ export default function MyBookings() {
             <section className="mb-bookings-section mb-history-section" aria-labelledby="mb-history-title">
                 <div className="mb-section-heading">
                     <div>
-                        <span className="mb-section-kicker">02 / {isArabic ? 'السجل' : 'ARCHIVE'}</span>
                         <h2 id="mb-history-title">{copy.history}</h2>
                         <p>{copy.historyHint}</p>
                     </div>

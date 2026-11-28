@@ -6,8 +6,8 @@ import './my-matchmaking.css'
 const COPY = {
   en: {
     tag: 'YOUR MATCHES',
-    title: 'Your matches,',
-    titleAccent: 'your place.',
+    title: 'My matches',
+    titleAccent: '',
     intro: 'Keep your match reservations, payment details, and waiting-list offers together in one place.',
     active: 'Active reservations',
     activeHint: 'Your upcoming match sessions',
@@ -85,8 +85,8 @@ const COPY = {
   },
   ar: {
     tag: 'مبارياتك',
-    title: 'مبارياتك،',
-    titleAccent: 'ومكانك محفوظ.',
+    title: 'مبارياتي',
+    titleAccent: '',
     intro: 'تابع حجوزات مبارياتك وحالة الدفع وعروض قائمة الانتظار كلها في مكان واحد.',
     active: 'الحجوزات النشطة',
     activeHint: 'جلسات المباريات القادمة',
@@ -394,11 +394,10 @@ function WaitlistCard({ entry, onLeave, busyId, locale, copy }) {
   )
 }
 
-function SectionHeading({ id, number, title, hint, count, locale, countLabel }) {
+function SectionHeading({ id, title, hint, count, locale, countLabel }) {
   return (
       <div className="mb-section-heading">
         <div>
-          <span className="mb-section-kicker">{number} / {title}</span>
           <h2 id={id}>{title}</h2>
           <p>{hint}</p>
         </div>
@@ -548,8 +547,7 @@ export default function MyMatchmaking() {
       <section className="my-bookings-page my-matchmaking-page" dir={isArabic ? 'rtl' : 'ltr'} lang={locale}>
         <header className="mb-page-hero">
           <div className="mb-hero-copy">
-            <span className="mb-page-tag"><span className="mb-page-tag-dot" />{copy.tag}</span>
-            <h1>{copy.title}<br /><span>{copy.titleAccent}</span></h1>
+            <h1>{`${copy.title} ${copy.titleAccent}`.trim()}</h1>
             <p>{copy.intro}</p>
           </div>
           <aside className="mb-hero-summary" aria-label={copy.summaryLabel}>
@@ -569,7 +567,7 @@ export default function MyMatchmaking() {
 
         {offeredEntries.length > 0 && (
             <section className="mb-bookings-section mym-offers-section" aria-labelledby="mym-offers-title">
-              <SectionHeading id="mym-offers-title" number="01" title={copy.offerKicker} hint={copy.offerDescription} count={offeredEntries.length} locale={locale} countLabel={isArabic ? 'عروض' : offeredEntries.length === 1 ? 'offer' : 'offers'} />
+              <SectionHeading id="mym-offers-title" title={copy.offerKicker} hint={copy.offerDescription} count={offeredEntries.length} locale={locale} countLabel={isArabic ? 'عروض' : offeredEntries.length === 1 ? 'offer' : 'offers'} />
               <div className="mb-booking-list">
                 {offeredEntries.map((entry) => (
                     <WaitlistOfferCard
@@ -586,7 +584,7 @@ export default function MyMatchmaking() {
         )}
 
         <section className="mb-bookings-section" aria-labelledby="mym-active-title">
-          <SectionHeading id="mym-active-title" number={offeredEntries.length > 0 ? '02' : '01'} title={copy.active} hint={copy.activeHint} count={activeReservations.length} locale={locale} countLabel={activeReservations.length === 1 ? copy.reservation : copy.reservations} />
+          <SectionHeading id="mym-active-title" title={copy.active} hint={copy.activeHint} count={activeReservations.length} locale={locale} countLabel={activeReservations.length === 1 ? copy.reservation : copy.reservations} />
           {activeReservations.length === 0 ? (
               <EmptyState title={copy.noActive} description={copy.noActiveHelp} link="/matchmaking" linkLabel={copy.browse} />
           ) : (
@@ -599,7 +597,7 @@ export default function MyMatchmaking() {
         </section>
 
         <section className="mb-bookings-section" aria-labelledby="mym-waitlist-title">
-          <SectionHeading id="mym-waitlist-title" number={offeredEntries.length > 0 ? '03' : '02'} title={copy.waitlist} hint={copy.waitlistHint} count={waitingEntries.length} locale={locale} countLabel={isArabic ? 'قوائم' : waitingEntries.length === 1 ? 'place' : 'places'} />
+          <SectionHeading id="mym-waitlist-title" title={copy.waitlist} hint={copy.waitlistHint} count={waitingEntries.length} locale={locale} countLabel={isArabic ? 'قوائم' : waitingEntries.length === 1 ? 'place' : 'places'} />
           {waitingEntries.length === 0 ? (
               <EmptyState title={copy.noWaitlist} description={copy.noWaitlistHelp} />
           ) : (
@@ -612,7 +610,7 @@ export default function MyMatchmaking() {
         </section>
 
         <section className="mb-bookings-section mb-history-section" aria-labelledby="mym-history-title">
-          <SectionHeading id="mym-history-title" number={offeredEntries.length > 0 ? '04' : '03'} title={copy.history} hint={copy.historyHint} count={pastReservations.length} locale={locale} countLabel={pastReservations.length === 1 ? copy.reservation : copy.reservations} />
+          <SectionHeading id="mym-history-title" title={copy.history} hint={copy.historyHint} count={pastReservations.length} locale={locale} countLabel={pastReservations.length === 1 ? copy.reservation : copy.reservations} />
           {pastReservations.length === 0 ? (
               <EmptyState title={copy.noHistory} description={copy.noHistoryHelp} />
           ) : (
