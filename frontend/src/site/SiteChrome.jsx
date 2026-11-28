@@ -240,8 +240,8 @@ export function SiteHeader({ overlay = false }) {
 }
 
 const FOOTER = {
-  title: { en: 'Lights on until 2 AM.', ar: 'الأضواء مضاءة حتى 2 صباحًا.' },
-  body: { en: 'Book any of seven courts by the hour, up to a week ahead.', ar: 'احجز أيًّا من الملاعب السبعة بالساعة، حتى أسبوع مسبقًا.' },
+  title: { en: 'Play tonight.', ar: 'العب الليلة.' },
+  body: { en: 'Book any of seven courts by the hour, up to a week ahead. Open daily until 2 AM.', ar: 'احجز أيًّا من الملاعب السبعة بالساعة، حتى أسبوع مسبقًا. مفتوح يوميًا حتى 2 صباحًا.' },
   club: { en: 'Club', ar: 'النادي' },
   visit: { en: 'Visit', ar: 'الزيارة' },
   account: { en: 'Account', ar: 'الحساب' },

@@ -1,27 +1,22 @@
 /*
-  SERVA home page. Plan (tasteskill 2.5.1):
-  1. kind: place (a racket club people come to), page type place, site-kind other.
-  2. deal: brand palette from the club's own colours (white render, limestone terrace, the logo's
-     court blue #015fa7) through start.mjs brand; type Albert Sans (Nunito and Besley skipped: both
-     clash with the SERVA wordmark's geometric caps), IBM Plex Sans Arabic for Arabic; place hero;
-     nav-split, footer-columns, colour-band, buttons solid, mark: the client's logo; the offer as
-     two groups beside one photograph (8 photographs in all), the place composition (pair) not
-     used, type moment address, rooms layout not used; moments photo-chapters (the three sports)
-     and word-highlight (the statement).
-  Sections: hero (panorama, 1) · visit (address moment, reception, 1) · courts (photo-chapters,
-  padel, court lines, pickleball, 3 live) · rates (two groups of rows, lounge, 1) · matchmaking
-  (rows beside table tennis, 1) · statement (word-highlight, 1) · questions (answers and the note
-  to the team, 1-2) · book (the court search beside the logo sign, 1) · footer.closing (1).
-  Motion: hero entrance (the name of the place first, then the button); photo-chapters (three
-  sports in the space of one section); word-highlight (the one claim, read word by word); hover.
+  SERVA home. Night-first: the clubhouse under its floodlights, then the one task most
+  visitors came for (find a free court), the three sports, prices, open matches, and how to
+  get there. Data and submissions are unchanged: GET /pricing for live rates, POST
+  /contact-messages for the note to the team, and the court search hands off to /book with
+  the same ?sport=&date=&time= query as before.
 */
 import { useEffect, useMemo, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
+import { addDays, format } from 'date-fns'
+import { toast } from 'sonner'
 import { SERVA_CONTENT as C } from '../content'
 import api from '../api'
-import { ActionBar, Arrow, MAP_URL, SiteFooter, SiteHeader } from '../site/SiteChrome'
+import { ActionBar, Arrow, MAP_URL, PHONE_HREF, SiteFooter, SiteHeader, WHATSAPP_HREF } from '../site/SiteChrome'
+import { pick, usePreferences } from '../site/preferences'
+import Icon from '../ui/Icon'
+import './home.css'
 
-const T = (locale, value) => value?.[locale] ?? value?.en ?? value
+const SPORTS = ['padel', 'tennis', 'pickleball']
 
 const SPORT_NAMES = {
   padel: { en: 'Padel', ar: 'بادل' },
@@ -29,44 +24,117 @@ const SPORT_NAMES = {
   pickleball: { en: 'Pickleball', ar: 'بيكلبول' },
 }
 
-const CHAPTERS = {
+const COURTS = {
   padel: {
-    title: { en: 'Padel: four glass courts', ar: 'بادل: أربعة ملاعب زجاجية' },
-    alt: 'Padel courts three and four at SERVA under a clear sky',
+    count: 4,
+    countLabel: { en: 'glass courts', ar: 'ملاعب زجاجية' },
+    body: { en: 'Four panoramic courts with glass walls and floodlights, for league nights, social doubles and everything in between.', ar: 'أربعة ملاعب بانورامية بجدران زجاجية وإضاءة ليلية، لأمسيات الدوري والمباريات الودية وكل ما بينهما.' },
+    image: C.courts[0].image,
+    alt: { en: 'Padel courts three and four at SERVA under a clear sky', ar: 'ملعبا البادل رقم 3 و4 في سيرفا تحت سماء صافية' },
   },
   tennis: {
-    title: { en: 'Tennis: two full-size hard courts', ar: 'تنس: ملعبان صلبان بالحجم الكامل' },
-    alt: 'The blue hard court surface and its white lines at SERVA',
+    count: 2,
+    countLabel: { en: 'full-size hard courts', ar: 'ملعبان صلبان بالحجم الكامل' },
+    body: { en: 'Two competition-size courts lit for serious practice and late rallies after work.', ar: 'ملعبان بالحجم الرسمي ومضاءان للتدريب الجاد والمباريات المتأخرة بعد العمل.' },
+    image: C.gallery[1].image,
+    alt: { en: 'The blue hard court surface and its white lines at SERVA', ar: 'سطح الملعب الأزرق وخطوطه البيضاء في سيرفا' },
   },
   pickleball: {
-    title: { en: 'Pickleball: one court, paddles provided', ar: 'بيكلبول: ملعب واحد والمضارب متوفرة' },
-    alt: 'A pickleball paddle and yellow balls on the SERVA court',
+    count: 1,
+    countLabel: { en: 'court, paddles provided', ar: 'ملعب، والمضارب متوفرة' },
+    body: { en: 'One dedicated court for the game that is easy to learn and hard to put down. Paddles and balls come with the booking.', ar: 'ملعب مخصص للعبة سهلة التعلّم وصعبة الترك. المضارب والكرات متوفرة مع الحجز.' },
+    image: C.courts[2].image,
+    alt: { en: 'A pickleball paddle and yellow balls on the SERVA court', ar: 'مضرب بيكلبول وكرات صفراء على ملعب سيرفا' },
   },
 }
 
 const FAQ = [
-  { q: { en: 'How far ahead can I book?', ar: 'إلى أي مدى يمكنني الحجز مسبقًا؟' }, a: { en: 'Up to seven days ahead, by the hour. Members can also hold a weekly slot.', ar: 'حتى سبعة أيام مسبقًا وبالساعة. ويمكن للأعضاء تثبيت موعد أسبوعي.' } },
+  { q: { en: 'How far ahead can I book?', ar: 'إلى أي مدى يمكنني الحجز مسبقًا؟' }, a: { en: 'Up to seven days ahead, by the hour.', ar: 'حتى سبعة أيام مسبقًا، وبالساعة.' } },
+  { q: { en: 'Do I need a membership to play?', ar: 'هل أحتاج إلى عضوية للعب؟' }, a: { en: 'No. Anyone with a free SERVA account can book a court at the hourly rate. Membership adds included hours and discounts.', ar: 'لا. يمكن لأي شخص لديه حساب مجاني في سيرفا حجز ملعب بالسعر بالساعة. العضوية تضيف ساعات مشمولة وخصومات.' } },
   { q: { en: 'Can I hire a racket?', ar: 'هل يمكنني استئجار مضرب؟' }, a: { en: 'Yes. Rackets and balls are at reception, and pickleball paddles come with the court.', ar: 'نعم. المضارب والكرات متوفرة في الاستقبال، ومضارب البيكلبول متوفرة مع الملعب.' } },
-  { q: { en: 'When is the club open?', ar: 'ما هي ساعات العمل؟' }, a: { en: 'Every day from 8:00 AM until 2:00 AM.', ar: 'يوميًا من الساعة 8 صباحًا حتى 2 صباحًا.' } },
+  { q: { en: 'How do I pay?', ar: 'كيف أدفع؟' }, a: { en: 'At reception, when you arrive at the club.', ar: 'في الاستقبال عند وصولك إلى النادي.' } },
 ]
 
+const T = {
+  heroTitle: { en: <>Lights on<br />until 2 AM.</>, ar: <>الأضواء مضاءة<br />حتى الثانية فجرًا.</> },
+  heroLead: { en: 'Seven floodlit padel, tennis and pickleball courts in Dahyet Al-Nakheel, Amman. Book by the hour, any day of the week.', ar: 'سبعة ملاعب بادل وتنس وبيكلبول مضاءة في ضاحية النخيل، عمّان. احجز بالساعة في أي يوم من الأسبوع.' },
+  book: { en: 'Book a court', ar: 'احجز ملعبًا' },
+  seePrices: { en: 'See prices', ar: 'الأسعار' },
+  openNow: { en: 'Open now', ar: 'مفتوح الآن' },
+  closedNow: { en: 'Closed, opens 8 AM', ar: 'مغلق، يفتح 8 صباحًا' },
+  hours: { en: 'Daily 08:00 – 02:00', ar: 'يوميًا 08:00 – 02:00' },
+  courts: { en: '7 courts', ar: '7 ملاعب' },
+  peak: { en: 'Peak 17:00 – 00:00', ar: 'الذروة 17:00 – 00:00' },
+  findTitle: { en: 'Find a free court', ar: 'ابحث عن ملعب متاح' },
+  findLead: { en: 'Pick a sport and a day. The next screen shows every open hour on every court.', ar: 'اختر الرياضة واليوم. تعرض الشاشة التالية كل ساعة متاحة في كل ملعب.' },
+  sport: { en: 'Sport', ar: 'الرياضة' },
+  day: { en: 'Day', ar: 'اليوم' },
+  time: { en: 'From', ar: 'من الساعة' },
+  showCourts: { en: 'Show free courts', ar: 'اعرض الملاعب المتاحة' },
+  loginNote: { en: 'You log in only to confirm a booking.', ar: 'تسجّل الدخول فقط عند تأكيد الحجز.' },
+  today: { en: 'Today', ar: 'اليوم' },
+  tomorrow: { en: 'Tomorrow', ar: 'غدًا' },
+  courtsTitle: { en: 'Seven courts, three games', ar: 'سبعة ملاعب وثلاث رياضات' },
+  courtsLead: { en: 'Every court is floodlit, cleaned daily and bookable by the hour.', ar: 'كل الملاعب مضاءة وتُنظّف يوميًا وتُحجز بالساعة.' },
+  from: { en: 'from', ar: 'من' },
+  perHour: { en: 'JD / hour', ar: 'د.أ / الساعة' },
+  bookSport: { en: 'Book', ar: 'احجز' },
+  pricesTitle: { en: 'Court hire, per hour', ar: 'أسعار الملاعب للساعة' },
+  pricesLead: { en: 'Per court, not per player. Peak runs 5 PM to midnight; every other hour is off-peak.', ar: 'السعر للملعب وليس للاعب. الذروة من 5 مساءً حتى منتصف الليل، وباقي الساعات خارج الذروة.' },
+  offPeak: { en: 'Off-peak', ar: 'خارج الذروة' },
+  peakCol: { en: 'Peak', ar: 'الذروة' },
+  membership: { en: 'Membership and monthly plans', ar: 'العضوية والخطط الشهرية' },
+  matchTitle: { en: 'Short a player? Join a match.', ar: 'ينقصك لاعب؟ انضم إلى مباراة.' },
+  matchLead: { en: 'Open games list their level and the spots left. Take one spot, meet players at your level, and settle your share at reception.', ar: 'تعرض المباريات المفتوحة مستواها والأماكن المتبقية. احجز مكانًا واحدًا، والعب مع لاعبين بمستواك، وادفع حصتك في الاستقبال.' },
+  findMatch: { en: 'See open matches', ar: 'تصفّح المباريات المفتوحة' },
+  visitTitle: { en: 'Find us', ar: 'تفضل بزيارتنا' },
+  street: { en: 'Othman Naseef Street', ar: 'شارع عثمان نصيف' },
+  area: { en: 'Dahyet Al-Nakheel, Amman', ar: 'ضاحية النخيل، عمّان' },
+  directions: { en: 'Get directions', ar: 'الاتجاهات' },
+  parking: { en: 'Free parking at the entrance', ar: 'مواقف مجانية عند المدخل' },
+  rackets: { en: 'Rackets for hire at reception', ar: 'مضارب للإيجار في الاستقبال' },
+  askTitle: { en: 'Questions before you play', ar: 'أسئلة قبل اللعب' },
+  formTitle: { en: 'Send the team a note', ar: 'أرسل رسالة إلى الفريق' },
+  name: { en: 'Name', ar: 'الاسم' },
+  phone: { en: 'Phone', ar: 'رقم الهاتف' },
+  preferred: { en: 'Preferred day and time', ar: 'اليوم والوقت المفضلان' },
+  preferredHint: { en: 'Optional, for example “Thursdays after 8 PM”.', ar: 'اختياري، مثل «أيام الخميس بعد 8 مساءً».' },
+  message: { en: 'Message', ar: 'الرسالة' },
+  send: { en: 'Send message', ar: 'أرسل الرسالة' },
+  sending: { en: 'Sending…', ar: 'جارٍ الإرسال…' },
+  sent: { en: 'Message sent', ar: 'تم إرسال الرسالة' },
+  sentBody: { en: 'The SERVA team usually replies within a few hours.', ar: 'يرد فريق سيرفا عادةً خلال بضع ساعات.' },
+  sendFail: { en: 'We could not send your message. Please try again.', ar: 'تعذر إرسال الرسالة. يرجى المحاولة مرة أخرى.' },
+  heroAlt: { en: 'The SERVA clubhouse behind its blue tennis court and floodlights at dusk', ar: 'مبنى نادي سيرفا خلف ملعب التنس الأزرق والأضواء عند الغروب' },
+  receptionAlt: { en: 'The SERVA reception desk with rackets on the wall behind it', ar: 'مكتب استقبال سيرفا والمضارب على الجدار خلفه' },
+  matchAlt: { en: 'The table tennis room inside the SERVA clubhouse', ar: 'غرفة تنس الطاولة داخل نادي سيرفا' },
+}
+
+// Club days: between midnight and 2 AM the open hours still belong to yesterday.
+function clubDays() {
+  const start = new Date()
+  if (start.getHours() < 2) start.setDate(start.getDate() - 1)
+  return Array.from({ length: 8 }, (_, i) => addDays(start, i))
+}
+
+const HOURS = Array.from({ length: 18 }, (_, i) => `${String((8 + i) % 24).padStart(2, '0')}:00`)
+
+function isClubOpen() {
+  const parts = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Amman', hour: '2-digit', hour12: false }).formatToParts(new Date())
+  const hour = Number(parts.find((p) => p.type === 'hour')?.value || 0)
+  return hour >= 8 || hour < 2
+}
+
 export default function Home() {
-  const [locale, setLocale] = useState(() => localStorage.getItem('serva-locale') || 'en')
-  const [theme, setTheme] = useState(() => localStorage.getItem('serva-theme-v2') || 'light')
+  const { locale } = usePreferences()
+  const navigate = useNavigate()
+  const days = useMemo(() => clubDays(), [])
   const [livePricing, setLivePricing] = useState(null)
-  const [submitted, setSubmitted] = useState(false)
   const [contactSubmitting, setContactSubmitting] = useState(false)
   const [contactError, setContactError] = useState('')
-  const [booking, setBooking] = useState({ sport: 'padel', date: '', time: '19:00' })
-
-
-  useEffect(() => {
-    document.documentElement.dataset.theme = theme
-    document.documentElement.dir = locale === 'ar' ? 'rtl' : 'ltr'
-    document.documentElement.lang = locale
-    localStorage.setItem('serva-theme-v2', theme)
-    localStorage.setItem('serva-locale', locale)
-  }, [locale, theme])
+  const [booking, setBooking] = useState({ sport: 'padel', date: format(days[0], 'yyyy-MM-dd'), time: '19:00' })
+  const [pastHero, setPastHero] = useState(false)
+  const open = useMemo(() => isClubOpen(), [])
 
   useEffect(() => {
     let live = true
@@ -76,23 +144,24 @@ export default function Home() {
     return () => { live = false }
   }, [])
 
-  const openStatus = useMemo(() => {
-    const parts = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Amman', hour: '2-digit', minute: '2-digit', hour12: false }).formatToParts(new Date())
-    const hour = Number(parts.find((p) => p.type === 'hour')?.value || 0)
-    return hour >= 8 || hour < 2
+  // The phone booking bar appears once the hero (and its own button) has scrolled away.
+  useEffect(() => {
+    const onScroll = () => setPastHero(window.scrollY > window.innerHeight * 0.7)
+    onScroll()
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => window.removeEventListener('scroll', onScroll)
   }, [])
 
   function handleBooking(e) {
     e.preventDefault()
-    const params = new URLSearchParams({ sport: booking.sport, date: booking.date || new Date().toISOString().slice(0, 10), time: booking.time })
-    window.location.href = `/book?${params.toString()}`
+    const params = new URLSearchParams({ sport: booking.sport, date: booking.date, time: booking.time })
+    navigate(`/book?${params.toString()}`)
   }
 
   async function handleContact(e) {
     e.preventDefault()
     setContactSubmitting(true)
     setContactError('')
-    setSubmitted(false)
     const form = e.currentTarget
     const fields = new FormData(form)
     const payload = {
@@ -105,81 +174,130 @@ export default function Home() {
     try {
       await api.post('/contact-messages', payload)
       form.reset()
-      setSubmitted(true)
+      toast.success(pick(locale, T.sent), { description: pick(locale, T.sentBody) })
     } catch (err) {
-      setContactError(locale === 'ar'
-          ? (err.response?.data?.detail || err.response?.data?.message || err.response?.data?.error || 'تعذر إرسال الرسالة. يرجى المحاولة مرة أخرى.')
-          : (err.response?.data?.detail || err.response?.data?.message || err.response?.data?.error || 'We could not send your message. Please try again.'))
+      const data = err.response?.data
+      setContactError(data?.detail || data?.message || data?.error || pick(locale, T.sendFail))
     } finally {
       setContactSubmitting(false)
     }
   }
 
-  const en = locale === 'en'
+  const t = (key) => pick(locale, T[key])
   const priceOf = (sport) => livePricing?.[sport] || C.pricing[sport]
-  const bookLabel = en ? 'Book a court' : 'احجز ملعبًا'
+  const dayLabel = (day, index) => {
+    if (index === 0) return t('today')
+    if (index === 1) return t('tomorrow')
+    return new Intl.DateTimeFormat(locale === 'ar' ? 'ar-JO-u-nu-latn' : 'en-GB', { weekday: 'long', day: 'numeric', month: 'short' }).format(day)
+  }
+
+  function onSportKey(e) {
+    const dir = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key]
+    if (!dir) return
+    e.preventDefault()
+    const step = locale === 'ar' && (e.key === 'ArrowRight' || e.key === 'ArrowLeft') ? -dir : dir
+    const next = SPORTS[(SPORTS.indexOf(booking.sport) + step + SPORTS.length) % SPORTS.length]
+    setBooking((b) => ({ ...b, sport: next }))
+    e.currentTarget.parentElement.querySelector(`[data-sport="${next}"]`)?.focus()
+  }
 
   return (
     <>
-      <SiteHeader locale={locale} theme={theme} onLocale={() => setLocale(en ? 'ar' : 'en')} onTheme={() => setTheme(theme === 'dark' ? 'light' : 'dark')} />
+      <SiteHeader overlay />
 
-      <main id="top">
-        <section className="hero hero--place" data-enter aria-labelledby="hero-h">
-          <img className="hero__bg" data-phone-fill src={C.courts[1].image} alt="The SERVA clubhouse behind its blue tennis court and floodlights at dusk" style={{ '--ly-pos': '50% 62%' }} fetchPriority="high" />
-          <div className="wrap"><div className="hero-text">
-            <div className="hero__text">
-              <h1 id="hero-h">{en ? 'Padel, tennis and pickleball in Amman' : 'بادل وتنس وبيكلبول في عمّان'}</h1>
-              <p className="hero__lead">{en ? 'Seven floodlit courts in Dahyet Al-Nakheel, open every day from 8 AM to 2 AM.' : 'سبعة ملاعب مضاءة في ضاحية النخيل، مفتوحة يوميًا من 8 صباحًا حتى 2 صباحًا.'}</p>
-              <div className="btn-row"><Link className="btn btn--primary" to="/book">{bookLabel}<Arrow /></Link></div>
+      <main id="main">
+        {/* ---------- Hero ---------- */}
+        <section className="hero" aria-labelledby="hero-h">
+          <img className="hero__photo" src={C.courts[1].image} alt={t('heroAlt')} width="1179" height="779" fetchPriority="high" />
+          <div className="container hero__inner">
+            <h1 id="hero-h" className="t-display hero__title">{t('heroTitle')}</h1>
+            <p className="hero__lead">{t('heroLead')}</p>
+            <div className="hero__actions">
+              <Link className="btn btn--primary btn--lg" to="/book">{t('book')}<Arrow /></Link>
+              <Link className="btn btn--secondary btn--lg hero__secondary" to="/pricing">{t('seePrices')}</Link>
             </div>
-          </div></div>
-        </section>
-
-        <section className="section" id="visit" data-place="visit" aria-labelledby="visit-h">
-          <div className="wrap">
-            <h2 id="visit-h">{en ? 'Find us' : 'تفضل بزيارتنا'}</h2>
-            <p className="type-moment"><a className="link" href={MAP_URL} target="_blank" rel="noreferrer">{en ? 'Othman Naseef Street, Dahyet Al-Nakheel' : 'شارع عثمان نصيف، ضاحية النخيل'}</a></p>
-            <div className="grid grid--top">
-              <div className="visit visit--card span-6">
-                <div className="visit__head">
-                  <p className="t-small">{openStatus ? (en ? 'Open now, until 2 AM' : 'مفتوح الآن حتى 2 صباحًا') : (en ? 'Closed, opens at 8 AM' : 'مغلق، يفتح 8 صباحًا')}</p>
-                </div>
-                <div className="visit__cols">
-                  <div className="visit__col stack-4">
-                    <address className="visit__address">{en ? <>Othman Naseef Street<br />Dahyet Al-Nakheel, Amman</> : <>شارع عثمان نصيف<br />ضاحية النخيل، عمّان</>}</address>
-                  </div>
-                  <div className="visit__col stack-4">
-                    <dl className="hours"><dt>{en ? 'Every day' : 'يوميًا'}</dt><dd>{en ? '8 AM to 2 AM' : '8 ص حتى 2 ص'}</dd></dl>
-                    <p><a className="link" href="tel:+962799086077">{C.contact.phone}</a> · <a className="link" href={`https://wa.me/962${C.contact.whatsapp.slice(1)}`} target="_blank" rel="noreferrer">WhatsApp</a></p>
-                  </div>
-                </div>
-                <ul className="visit__rows">
-                  <li><span>{en ? 'Parking' : 'المواقف'}</span><span>{en ? 'Free, at the entrance' : 'مجانية عند المدخل'}</span></li>
-                  <li><span>{en ? 'Rackets' : 'المضارب'}</span><span>{en ? 'For hire at reception' : 'للإيجار في الاستقبال'}</span></li>
-                </ul>
-                <div className="btn-row"><a className="btn btn--secondary" href={MAP_URL} target="_blank" rel="noreferrer">{en ? 'Get directions' : 'الاتجاهات'}</a></div>
-              </div>
-              <figure className="pl-photo pl-photo--end span-6 start-7" style={{ '--pl-r': 1.333 }}>
-                <img src={C.gallery[6].image} alt="The SERVA reception desk with rackets on the wall behind it" loading="lazy" />
-              </figure>
-            </div>
+            <ul className="hero__facts tnum" role="list">
+              <li><span className={`live-dot ${open ? 'live-dot--open' : 'live-dot--closed'}`} aria-hidden="true" />{open ? t('openNow') : t('closedNow')}</li>
+              <li>{t('hours')}</li>
+              <li>{t('courts')}</li>
+              <li><span className="live-dot" aria-hidden="true" />{t('peak')}</li>
+            </ul>
           </div>
         </section>
 
-        <section className="section" id="courts" data-moment="photo-chapters" aria-labelledby="courts-h">
-          <div className="wrap mo-ph">
-            <div className="mo-ph__head">
-              <h2 id="courts-h">{en ? 'Seven courts, three sports' : 'سبعة ملاعب وثلاث رياضات'}</h2>
-              <p>{en ? 'Every court is floodlit until 2 AM and booked by the hour, up to a week ahead.' : 'كل الملاعب مضاءة حتى 2 صباحًا وتُحجز بالساعة حتى أسبوع مسبقًا.'}</p>
+        {/* ---------- Court search ---------- */}
+        <section className="finder" aria-labelledby="find-h">
+          <div className="container finder__inner">
+            <div className="finder__head">
+              <h2 id="find-h" className="t-h2">{t('findTitle')}</h2>
+              <p className="t-small">{t('findLead')}</p>
             </div>
-            <ol className="mo-ph__list">
-              {C.courts.map((court) => {
-                const image = court.key === 'tennis' ? C.gallery[1].image : court.image
+            <form className="finder__form" onSubmit={handleBooking}>
+              <div className="field finder__sports">
+                <span className="field__label" id="q-sport">{t('sport')}</span>
+                <div className="chips" role="radiogroup" aria-labelledby="q-sport">
+                  {SPORTS.map((sport) => (
+                    <button
+                      key={sport}
+                      type="button"
+                      role="radio"
+                      className="chip"
+                      data-sport={sport}
+                      aria-checked={booking.sport === sport}
+                      tabIndex={booking.sport === sport ? 0 : -1}
+                      onClick={() => setBooking((b) => ({ ...b, sport }))}
+                      onKeyDown={onSportKey}
+                    >
+                      {pick(locale, SPORT_NAMES[sport])}
+                    </button>
+                  ))}
+                </div>
+              </div>
+              <div className="field">
+                <label className="field__label" htmlFor="q-date">{t('day')}</label>
+                <select id="q-date" className="select" value={booking.date} onChange={(e) => setBooking((b) => ({ ...b, date: e.target.value }))}>
+                  {days.map((day, i) => <option key={i} value={format(day, 'yyyy-MM-dd')}>{dayLabel(day, i)}</option>)}
+                </select>
+              </div>
+              <div className="field">
+                <label className="field__label" htmlFor="q-time">{t('time')}</label>
+                <select id="q-time" className="select tnum" value={booking.time} onChange={(e) => setBooking((b) => ({ ...b, time: e.target.value }))}>
+                  {HOURS.map((hour) => <option key={hour} value={hour}>{hour}</option>)}
+                </select>
+              </div>
+              <div className="finder__submit">
+                <button className="btn btn--primary btn--lg btn--block" type="submit">{t('showCourts')}<Arrow /></button>
+                <p className="t-small">{t('loginNote')}</p>
+              </div>
+            </form>
+          </div>
+        </section>
+
+        {/* ---------- Courts ---------- */}
+        <section className="section" aria-labelledby="courts-h">
+          <div className="container">
+            <div className="section-head section-head--split">
+              <h2 id="courts-h" className="t-h1">{t('courtsTitle')}</h2>
+              <p className="t-lead">{t('courtsLead')}</p>
+            </div>
+            <ol className="courts" role="list">
+              {SPORTS.map((sport) => {
+                const court = COURTS[sport]
+                const price = priceOf(sport)
                 return (
-                  <li className="mo-ph__ch" key={court.key}>
-                    <figure className="mo-ph__pic"><img src={image} alt={CHAPTERS[court.key].alt} width="1600" height="1067" loading="lazy" /></figure>
-                    <h3>{T(locale, CHAPTERS[court.key].title)}</h3>
-                    <p>{T(locale, court.description)} <Link className="link" to={`/book?sport=${court.key}`}>{en ? `Book ${SPORT_NAMES[court.key].en.toLowerCase()}` : `احجز ${SPORT_NAMES[court.key].ar}`}</Link></p>
+                  <li className="court" key={sport}>
+                    <figure className="court__photo">
+                      <img src={court.image} alt={pick(locale, court.alt)} loading="lazy" decoding="async" />
+                    </figure>
+                    <div className="court__body">
+                      <h3 className="court__name">{pick(locale, SPORT_NAMES[sport])}</h3>
+                      <p className="court__count"><span className="court__number tnum">{court.count}</span> {pick(locale, court.countLabel)}</p>
+                      <p className="court__text">{pick(locale, court.body)}</p>
+                      <div className="court__foot">
+                        <p className="court__price tnum">{t('from')} <strong>{price.offPeak}</strong> {t('perHour')}</p>
+                        <Link className="btn btn--secondary" to={`/book?sport=${sport}`}>{t('bookSport')} {pick(locale, SPORT_NAMES[sport])}<Arrow /></Link>
+                      </div>
+                    </div>
                   </li>
                 )
               })}
@@ -187,125 +305,102 @@ export default function Home() {
           </div>
         </section>
 
-        <section className="section" id="rates" aria-labelledby="rates-h">
-          <div className="wrap">
-            <div className="section-head section-head--row">
-              <div><h2 id="rates-h">{en ? 'Court hire and membership' : 'حجز الملاعب والعضوية'}</h2></div>
-              <p>{en ? 'Per court, per hour, in Jordanian dinars.' : 'لكل ملعب وللساعة، بالدينار الأردني.'}</p>
+        {/* ---------- Prices ---------- */}
+        <section className="section prices" aria-labelledby="prices-h">
+          <div className="container prices__inner">
+            <div className="section-head">
+              <h2 id="prices-h" className="t-h1">{t('pricesTitle')}</h2>
+              <p className="t-lead">{t('pricesLead')}</p>
+              <p><Link className="link" to="/membership">{t('membership')}</Link></p>
             </div>
-            <div className="grid grid--top">
-              <div className="span-3">
-                <p className="group__label">{en ? 'Per hour' : 'للساعة'}</p>
-                <ul className="rows">
-                  {['padel', 'tennis', 'pickleball'].map((sport) => {
-                    const price = priceOf(sport)
-                    return (
-                      <li key={sport}>
-                        <span className="rows__name">{T(locale, SPORT_NAMES[sport])}<small>{en ? `Peak ${price.peak} JD` : `الذروة ${price.peak} دينار`}</small></span>
-                        <span className="rows__value">{en ? `${price.offPeak} JD` : `${price.offPeak} دينار`}</span>
-                      </li>
-                    )
-                  })}
-                </ul>
-                <p className="rates-hours t-small">{en ? 'Peak is 5 PM to midnight. Every other hour is off-peak.' : 'الذروة من 5 مساءً حتى منتصف الليل، وباقي الساعات خارج الذروة.'}</p>
-              </div>
-              <div className="span-3">
-                <p className="group__label">{en ? 'Monthly membership' : 'العضوية الشهرية'}</p>
-                <ul className="rows">
-                  {C.membership.map((tier) => (
-                    <li key={tier.key}>
-                      <span className="rows__name">{en ? tier.enTitle : tier.arTitle}<small>{en ? tier.enBenefits[0] : (tier.arBenefits[0] || tier.arBody)}</small></span>
-                      <span className="rows__value">{tier.price === 0 ? (en ? 'Free' : 'مجانًا') : (en ? `${tier.price} JD` : `${tier.price} دينار`)}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-              <figure className="pl-photo pl-photo--end span-6 start-7" style={{ '--pl-r': 1.333 }}>
-                <img src={C.gallery[7].image} alt="The SERVA lounge with a view over the courts" loading="lazy" />
-              </figure>
-            </div>
+            <table className="rate-table tnum">
+              <thead>
+                <tr><th scope="col"><span className="sr-only">{t('sport')}</span></th><th scope="col">{t('offPeak')}</th><th scope="col"><span className="live-dot" aria-hidden="true" /> {t('peakCol')}</th></tr>
+              </thead>
+              <tbody>
+                {SPORTS.map((sport) => {
+                  const price = priceOf(sport)
+                  return (
+                    <tr key={sport}>
+                      <th scope="row">{pick(locale, SPORT_NAMES[sport])}</th>
+                      <td><strong>{price.offPeak}</strong> <span>{t('perHour')}</span></td>
+                      <td><strong>{price.peak}</strong> <span>{t('perHour')}</span></td>
+                    </tr>
+                  )
+                })}
+              </tbody>
+            </table>
           </div>
         </section>
 
-        <section className="section" id="matchmaking" aria-labelledby="match-h">
-          <div className="wrap grid grid--top">
-            <div className="span-6">
-              <div className="section-head">
-                <h2 id="match-h">{en ? 'Join a match without a full group' : 'انضم إلى مباراة بدون مجموعة كاملة'}</h2>
-                <p>{en ? 'Pick an open padel, tennis or pickleball game, take one spot and meet players at your level.' : 'اختر مباراة بادل أو تنس أو بيكلبول مفتوحة، واحجز مكانًا واحدًا وتعرّف على لاعبين بمستواك.'}</p>
-              </div>
-              <ul className="rows">
-                <li><span className="rows__name">{en ? 'See the open games' : 'تصفّح المباريات المفتوحة'}<small>{en ? 'Every match shows its level and the spots left.' : 'كل مباراة تعرض مستواها والأماكن المتبقية.'}</small></span></li>
-                <li><span className="rows__name">{en ? 'Reserve one spot' : 'احجز مكانًا واحدًا'}<small>{en ? 'No need to bring three friends.' : 'لا حاجة لإحضار ثلاثة أصدقاء.'}</small></span></li>
-                <li><span className="rows__name">{en ? 'Pay at the club' : 'ادفع في النادي'}<small>{en ? 'Settle your share at reception when you arrive.' : 'ادفع حصتك في الاستقبال عند وصولك.'}</small></span></li>
-              </ul>
-              <div className="btn-row"><Link className="btn btn--secondary" to="/matchmaking">{en ? 'Find a match' : 'ابحث عن مباراة'}</Link></div>
-            </div>
-            <figure className="pl-photo pl-photo--end span-6 start-7" style={{ '--pl-r': 1.333 }}>
-              <img src={C.gallery[4].image} alt="The table tennis room inside the SERVA clubhouse" loading="lazy" />
+        {/* ---------- Matches ---------- */}
+        <section className="section" aria-labelledby="match-h">
+          <div className="container split">
+            <figure className="split__photo">
+              <img src={C.gallery[4].image} alt={t('matchAlt')} loading="lazy" decoding="async" />
             </figure>
+            <div className="split__body">
+              <h2 id="match-h" className="t-h1">{t('matchTitle')}</h2>
+              <p className="t-lead">{t('matchLead')}</p>
+              <div><Link className="btn btn--secondary btn--lg" to="/matchmaking">{t('findMatch')}<Arrow /></Link></div>
+            </div>
           </div>
         </section>
 
-        <section className="section statement" id="club" data-moment="word-highlight" aria-label={en ? 'The club' : 'النادي'}>
-          <div className="wrap">
-            <p className="t-label">{en ? 'The club' : 'النادي'}</p>
-            <p className="mo-wh__text">{en
-              ? <>Every court at SERVA is floodlit, maintained daily and open until <strong>2 AM</strong>, so a game after work never has to be rushed and the lounge is there when it ends.</>
-              : <>كل ملعب في سيرفا مضاء ويُعتنى به يوميًا ومفتوح حتى <strong>2 صباحًا</strong>، فلا تستعجل مباراتك بعد العمل، والصالة بانتظارك بعدها.</>}</p>
+        {/* ---------- Visit ---------- */}
+        <section className="section" aria-labelledby="visit-h">
+          <div className="container split split--reverse">
+            <figure className="split__photo">
+              <img src={C.gallery[6].image} alt={t('receptionAlt')} loading="lazy" decoding="async" />
+            </figure>
+            <div className="split__body visit">
+              <h2 id="visit-h" className="t-h1">{t('visitTitle')}</h2>
+              <address className="visit__address">
+                <a href={MAP_URL} target="_blank" rel="noreferrer">{t('street')}<br />{t('area')}</a>
+              </address>
+              <ul className="visit__list" role="list">
+                <li><Icon name="clock" /><span className="tnum">{t('hours')}</span></li>
+                <li><Icon name="phone" /><span><a href={PHONE_HREF}><bdi dir="ltr">{C.contact.phone}</bdi></a> · <a href={WHATSAPP_HREF} target="_blank" rel="noreferrer">WhatsApp</a></span></li>
+                <li><Icon name="pin" /><span>{t('parking')}</span></li>
+                <li><Icon name="court" /><span>{t('rackets')}</span></li>
+              </ul>
+              <div><a className="btn btn--secondary" href={MAP_URL} target="_blank" rel="noreferrer">{t('directions')}<Icon name="external" /></a></div>
+            </div>
           </div>
         </section>
 
-        <section className="section" id="questions" aria-labelledby="ask-h">
-          <div className="wrap grid grid--top">
-            <div className="span-6">
-              <div className="section-head"><h2 id="ask-h">{en ? 'Questions before you play' : 'أسئلة قبل اللعب'}</h2></div>
+        {/* ---------- Questions + note to the team ---------- */}
+        <section className="section" aria-labelledby="ask-h">
+          <div className="container ask">
+            <div>
+              <h2 id="ask-h" className="t-h1">{t('askTitle')}</h2>
               <div className="faq">
-                {FAQ.map((item) => <div className="faq__item" key={item.q.en}><h3>{T(locale, item.q)}</h3><p>{T(locale, item.a)}</p></div>)}
+                {FAQ.map((item) => (
+                  <details className="faq__item" key={item.q.en}>
+                    <summary>{pick(locale, item.q)}<Icon name="plus" /></summary>
+                    <p>{pick(locale, item.a)}</p>
+                  </details>
+                ))}
               </div>
             </div>
-            <div className="panel-alt span-6 start-7">
-              <form className="site-form" onSubmit={handleContact}>
-                <div className="field field--full"><label htmlFor="c-name">{en ? 'Name' : 'الاسم'}</label><input id="c-name" name="name" required minLength="2" maxLength="120" autoComplete="name" /></div>
-                <div className="field"><label htmlFor="c-phone">{en ? 'Phone' : 'رقم الهاتف'}</label><input id="c-phone" name="phone" required type="tel" maxLength="40" autoComplete="tel" /></div>
-                <div className="field"><label htmlFor="c-sport">{en ? 'Sport' : 'الرياضة'}</label><select id="c-sport" name="sport" defaultValue="padel"><option value="padel">Padel</option><option value="tennis">Tennis</option><option value="pickleball">Pickleball</option></select></div>
-                <div className="field field--full"><label htmlFor="c-time">{en ? 'Preferred time' : 'الوقت المفضل'}</label><input id="c-time" name="preferredTime" maxLength="120" /></div>
-                <div className="field field--full"><label htmlFor="c-msg">{en ? 'Message' : 'الرسالة'}</label><textarea id="c-msg" name="message" required minLength="5" maxLength="3000" rows="4" /></div>
-                {contactError && <p className="form-feedback is-error" role="alert">{contactError}</p>}
-                {submitted && <p className="form-feedback" role="status">{en ? 'Your message is with the SERVA team. We reply within a few hours.' : 'وصلت رسالتك إلى فريق سيرفا. نرد خلال بضع ساعات.'}</p>}
-                <div className="btn-row"><button className="btn btn--secondary" type="submit" disabled={contactSubmitting}>{contactSubmitting ? (en ? 'Sending' : 'جارٍ الإرسال') : (en ? 'Send a message' : 'أرسل رسالة')}</button></div>
-                <p className="t-small muted">{en ? 'We reply within a few hours.' : 'نرد خلال بضع ساعات.'}</p>
-              </form>
-            </div>
-          </div>
-        </section>
-
-        <section className="section" id="book" aria-labelledby="book-h">
-          <div className="wrap">
-            <div className="section-head section-head--row">
-              <div><h2 id="book-h">{en ? 'Check a free court' : 'تحقق من ملعب متاح'}</h2></div>
-              <p>{en ? 'Pick a sport and a time; the next step shows every open court.' : 'اختر الرياضة والوقت، والخطوة التالية تعرض كل الملاعب المتاحة.'}</p>
-            </div>
-            <div className="grid grid--top">
-              <figure className="pl-photo span-6" style={{ '--pl-r': 1.333 }}>
-                <img src={C.gallery[2].image} alt="The SERVA sign on the white clubhouse tower" loading="lazy" />
-              </figure>
-              <div className="panel-alt span-6 start-7">
-                <form className="site-form" onSubmit={handleBooking}>
-                  <div className="field field--full"><label htmlFor="q-sport">{en ? 'Sport' : 'الرياضة'}</label><select id="q-sport" value={booking.sport} onChange={(e) => setBooking((b) => ({ ...b, sport: e.target.value }))}><option value="padel">Padel</option><option value="tennis">Tennis</option><option value="pickleball">Pickleball</option></select></div>
-                  <div className="field"><label htmlFor="q-date">{en ? 'Date' : 'التاريخ'}</label><input id="q-date" type="date" value={booking.date} min={new Date().toISOString().slice(0, 10)} onChange={(e) => setBooking((b) => ({ ...b, date: e.target.value }))} /></div>
-                  <div className="field"><label htmlFor="q-time">{en ? 'Time' : 'الوقت'}</label><select id="q-time" value={booking.time} onChange={(e) => setBooking((b) => ({ ...b, time: e.target.value }))}><option>17:00</option><option>19:00</option><option>21:00</option><option>23:00</option><option>00:00</option></select></div>
-                  <div className="btn-row"><button className="btn btn--secondary" type="submit">{en ? 'Check availability' : 'تحقق من التوفر'}</button></div>
-                  <p className="t-small muted">{en ? 'Free to look; you sign in to confirm.' : 'التصفح مجاني، وتسجّل الدخول للتأكيد.'}</p>
-                </form>
+            <form className="contact" onSubmit={handleContact} aria-labelledby="form-h">
+              <h3 id="form-h" className="t-h3">{t('formTitle')}</h3>
+              <div className="contact__grid">
+                <div className="field contact__full"><label className="field__label" htmlFor="c-name">{t('name')}</label><input id="c-name" className="input" name="name" required minLength="2" maxLength="120" autoComplete="name" /></div>
+                <div className="field"><label className="field__label" htmlFor="c-phone">{t('phone')}</label><input id="c-phone" className="input" name="phone" required type="tel" maxLength="40" autoComplete="tel" dir="ltr" /></div>
+                <div className="field"><label className="field__label" htmlFor="c-sport">{t('sport')}</label><select id="c-sport" className="select" name="sport" defaultValue="padel">{SPORTS.map((s) => <option key={s} value={s}>{pick(locale, SPORT_NAMES[s])}</option>)}</select></div>
+                <div className="field contact__full"><label className="field__label" htmlFor="c-time">{t('preferred')}</label><input id="c-time" className="input" name="preferredTime" maxLength="120" aria-describedby="c-time-hint" /><span id="c-time-hint" className="field__hint">{t('preferredHint')}</span></div>
+                <div className="field contact__full"><label className="field__label" htmlFor="c-msg">{t('message')}</label><textarea id="c-msg" className="textarea" name="message" required minLength="5" maxLength="3000" rows="4" /></div>
               </div>
-            </div>
+              {contactError && <p className="notice notice--error" role="alert"><Icon name="alert" /><span>{contactError}</span></p>}
+              <div><button className="btn btn--primary" type="submit" disabled={contactSubmitting}>{contactSubmitting ? <><span className="btn__spinner" aria-hidden="true" />{t('sending')}</> : t('send')}</button></div>
+            </form>
           </div>
         </section>
       </main>
 
-      <SiteFooter locale={locale} />
-      <ActionBar locale={locale} />
+      <SiteFooter />
+      <ActionBar visible={pastHero} />
     </>
   )
 }

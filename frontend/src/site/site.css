@@ -6,7 +6,7 @@
 /* ---------- Logo ---------- */
 .logo { display: inline-flex; align-items: center; gap: var(--space-3); color: var(--text); text-decoration: none; min-height: var(--tap); }
 .logo__mark { width: 2.25rem; height: 2.25rem; border-radius: var(--radius-sm); }
-.logo__word { font-family: 'Archivo', var(--font-display); font-weight: var(--weight-bold); font-size: var(--text-lg); letter-spacing: 0.14em; }
+.logo__word { font-family: var(--font-numeric); font-weight: var(--weight-bold); font-size: var(--text-lg); letter-spacing: 0.14em; }
 
 /* ---------- Header ---------- */
 .site-header {
@@ -75,7 +75,7 @@
 .sheet__foot .prefs { justify-content: space-between; }
 
 /* ---------- Footer ---------- */
-.site-footer { margin-top: var(--section); border-top: var(--hairline) solid var(--line); background: var(--bg-raised); }
+.site-footer { border-top: var(--hairline) solid var(--line); background: var(--bg-raised); }
 .site-footer__cta { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: var(--space-6); padding-block: var(--space-9) var(--space-8); border-bottom: var(--hairline) solid var(--line); }
 .site-footer__cta > div { display: grid; gap: var(--space-4); max-width: 40rem; }
 .site-footer__grid { display: grid; grid-template-columns: 2fr repeat(3, 1fr); gap: var(--space-6); padding-block: var(--space-8); }
