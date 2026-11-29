@@ -1,0 +1,19 @@
+/* Sonner, dressed in SERVA tokens. Sonner keeps its own 400ms ease enter/exit and swipe. */
+[data-sonner-toaster] {
+  --normal-bg: var(--surface-2);
+  --normal-border: var(--line-strong);
+  --normal-text: var(--text);
+  --success-bg: var(--surface-2);
+  --success-border: color-mix(in srgb, var(--success) 50%, transparent);
+  --success-text: var(--text);
+  --error-bg: var(--surface-2);
+  --error-border: color-mix(in srgb, var(--danger) 55%, transparent);
+  --error-text: var(--text);
+  --border-radius: var(--radius-md);
+  font-family: var(--font-body);
+}
+[data-sonner-toast].toast { box-shadow: var(--shadow-lg); font-size: var(--text-sm); line-height: 1.5; }
+[data-sonner-toast].toast [data-title] { font-weight: var(--weight-semibold); font-size: var(--text-base); }
+[data-sonner-toast].toast [data-description] { color: var(--text-muted); }
+[data-sonner-toast][data-type='success'] [data-icon] { color: var(--success); }
+[data-sonner-toast][data-type='error'] [data-icon] { color: var(--danger); }

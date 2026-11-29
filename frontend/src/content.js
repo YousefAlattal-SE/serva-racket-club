@@ -1,3 +1,12 @@
+import servaCourtsPanorama from './assets/serva-courts-panorama.webp'
+import servaCourtLines from './assets/serva-court-lines.webp'
+import servaLogoSign from './assets/serva-logo-sign.webp'
+import servaPickleballGear from './assets/serva-pickleball-gear.webp'
+import servaTableTennis from './assets/serva-table-tennis.webp'
+import servaPadelCourts from './assets/serva-padel-courts.webp'
+import servaReception from './assets/serva-reception.webp'
+import servaLounge from './assets/serva-lounge.webp'
+
 export const SERVA_CONTENT = {
   brand: {
     name: 'SERVA',
@@ -14,6 +23,7 @@ export const SERVA_CONTENT = {
   nav: [
     { id: 'courts', en: 'Courts', ar: 'الملاعب' },
     { id: 'pricing', en: 'Pricing', ar: 'الأسعار' },
+    { id: 'matchmaking', en: 'Matchmaking', ar: 'المباريات' },
     { id: 'membership', en: 'Membership', ar: 'العضوية' },
     { id: 'gallery', en: 'Gallery', ar: 'المعرض' },
     { id: 'contact', en: 'Contact', ar: 'تواصل معنا' },
@@ -41,7 +51,7 @@ export const SERVA_CONTENT = {
       label: { en: 'PADEL', ar: 'بـادل' },
       title: { en: 'Fast rallies.\nBetter nights.', ar: 'تبادلات أسرع.\nليالٍ أفضل.' },
       description: { en: 'Four premium panoramic courts for competitive games, social sessions, and everything in between.', ar: 'أربعة ملاعب بانورامية فاخرة للمنافسات والجلسات الاجتماعية وكل ما بينهما.' },
-      image: 'https://images.unsplash.com/photo-1781310370779-9c45ab3f4e04?auto=format&fit=crop&w=1800&q=85',
+      image: servaPadelCourts,
       features: { en: ['4 courts', 'Floodlit', 'Premium turf', 'Glass panoramic walls'], ar: ['4 ملاعب', 'إضاءة ليلية', 'عشب فاخر', 'واجهات زجاجية بانورامية'] },
     },
     {
@@ -50,7 +60,7 @@ export const SERVA_CONTENT = {
       label: { en: 'TENNIS', ar: 'تنس' },
       title: { en: 'Classic game.\nModern energy.', ar: 'لعبة كلاسيكية.\nبطاقة عصرية.' },
       description: { en: 'Two competition-ready courts tuned for serious practice and after-dark rallies.', ar: 'ملعبان جاهزان للمنافسة للتدريب الجاد والتبادلات الليلية.' },
-      image: 'https://images.unsplash.com/photo-1728908053175-59da838b630a?auto=format&fit=crop&w=1800&q=85',
+      image: servaCourtsPanorama,
       features: { en: ['2 courts', 'Night lighting', 'Pro surface', 'Flexible sessions'], ar: ['ملعبان', 'إضاءة ليلية', 'سطح احترافي', 'جلسات مرنة'] },
     },
     {
@@ -59,7 +69,7 @@ export const SERVA_CONTENT = {
       label: { en: 'PICKLEBALL', ar: 'بيكلبول' },
       title: { en: 'Small court.\nBig social energy.', ar: 'ملعب أصغر.\nطاقة اجتماعية أكبر.' },
       description: { en: 'One dedicated court for the sport everyone is talking about—easy to learn, hard to stop.', ar: 'ملعب مخصص للرياضة التي يتحدث عنها الجميع — سهلة التعلّم، صعبة التوقّف.' },
-      image: 'https://images.unsplash.com/photo-1531310197839-ccf54634509e?auto=format&fit=crop&w=1800&q=85',
+      image: servaPickleballGear,
       features: { en: ['1 court', 'Floodlit', 'Fast surface', 'Social-friendly'], ar: ['ملعب واحد', 'إضاءة ليلية', 'سطح سريع', 'مثالي للجلسات الاجتماعية'] },
     },
   ],
@@ -86,16 +96,16 @@ export const SERVA_CONTENT = {
   },
   membership: [
     {
-      key: 'casual', price: 0, enTitle: 'Casual', arTitle: 'كاجوال', enBody: 'For players who want the club without the commitment.', arBody: 'للاعبين الذين يريدون تجربة النادي بدون التزام طويل.',
-      enBenefits: ['Book up to 7 days ahead', 'Standard hourly rates', 'Racket rental available', 'Access to café & lounge'], arBenefits: ['أولوية الحجز للأعضاء', 'فعاليات مجتمعية', 'دعم سريع'],
+      key: 'casual', price: 0, enTitle: 'Casual', arTitle: 'أساسي', enBody: 'For players who want the club without the commitment.', arBody: 'للاعبين الذين يريدون تجربة النادي بدون التزام طويل.',
+      enBenefits: ['Book up to 7 days ahead', 'Standard hourly rates', 'Racket rental available', 'Access to café & lounge'], arBenefits: ['احجز حتى 7 أيام مسبقًا', 'الأسعار العادية بالساعة', 'استئجار المضارب متاح', 'الدخول إلى المقهى والصالة'],
     },
     {
-      key: 'regular', price: 79, popular: true, enTitle: 'Regular', arTitle: 'ريغولر', enBody: 'For weekly players who like a little more value.', arBody: 'للاعبين الأسبوعيين الذين يريدون قيمة أكبر.',
-      enBenefits: ['6 hours of court time monthly', '20% off every extra hour', 'Weekly recurring slots reserved', 'Priority booking window', 'Free racket rental'], arBenefits: ['كل مزايا كاجوال', 'أسعار خاصة للأعضاء', 'دعوة ضيف شهريًا', 'أولوية في البطولات'],
+      key: 'regular', price: 79, popular: true, enTitle: 'Regular', arTitle: 'منتظم', enBody: 'For weekly players who like a little more value.', arBody: 'للاعبين الأسبوعيين الذين يريدون قيمة أكبر.',
+      enBenefits: ['6 hours of court time monthly', '20% off every extra hour', 'Weekly recurring slots reserved', 'Priority booking window', 'Free racket rental'], arBenefits: ['6 ساعات لعب شهريًا', 'خصم 20% على كل ساعة إضافية', 'مواعيد أسبوعية ثابتة محجوزة لك', 'أولوية في نافذة الحجز', 'استئجار مضرب مجاني'],
     },
     {
       key: 'vip', price: 189, enTitle: 'VIP', arTitle: 'VIP', enBody: 'For your most committed season on court.', arBody: 'لأكثر مواسمك التزامًا داخل الملعب.',
-      enBenefits: ['Unlimited off-peak court time', '35% off all peak hours', 'Guaranteed weekend slots', '2 free guest passes monthly', 'Complimentary locker & towels', 'Free monthly coaching session'], arBenefits: ['كل مزايا ريغولر', 'أولوية للمواعيد المتكررة', 'دعوتان للضيوف شهريًا', 'مزايا صالة الاستراحة'],
+      enBenefits: ['Unlimited off-peak court time', '35% off all peak hours', 'Guaranteed weekend slots', '2 free guest passes monthly', 'Complimentary locker & towels', 'Free monthly coaching session'], arBenefits: ['ساعات لعب غير محدودة خارج الذروة', 'خصم 35% على كل ساعات الذروة', 'مواعيد مضمونة في عطلة نهاية الأسبوع', 'دعوتان مجانيتان للضيوف شهريًا', 'خزانة ومناشف مجانية', 'حصة تدريب مجانية شهريًا'],
     },
   ],
   why: [
@@ -107,12 +117,14 @@ export const SERVA_CONTENT = {
     { size: 'medium', icon: 'cup', enTitle: 'Café & lounge', arTitle: 'كافيه وصالة', en: 'Stay after the match. Meet the community.', ar: 'ابقَ بعد المباراة والتقِ بالمجتمع.' },
   ],
   gallery: [
-    { image: 'https://images.unsplash.com/photo-1673266893352-6de89e258064?auto=format&fit=crop&w=1400&q=80', alt: 'Night court under lights' },
-    { image: 'https://images.unsplash.com/photo-1728908053175-59da838b630a?auto=format&fit=crop&w=1100&q=80', alt: 'Tennis court at night' },
-    { image: 'https://images.unsplash.com/photo-1781310370779-9c45ab3f4e04?auto=format&fit=crop&w=1100&q=80', alt: 'Padel player on court' },
-    { image: 'https://images.unsplash.com/photo-1531310197839-ccf54634509e?auto=format&fit=crop&w=1200&q=80', alt: 'Racket sport court' },
-    { image: 'https://images.unsplash.com/photo-1517838277536-f5f99be5015e?auto=format&fit=crop&w=1200&q=80', alt: 'Athlete warming up' },
-    { image: 'https://images.unsplash.com/photo-1538805060514-97d9cc17730c?auto=format&fit=crop&w=1400&q=80', alt: 'Sports club atmosphere' },
+    { image: servaCourtsPanorama, alt: 'SERVA outdoor court and club building' },
+    { image: servaCourtLines, alt: 'Close-up of the blue court surface and line markings' },
+    { image: servaLogoSign, alt: 'SERVA sign on the club building' },
+    { image: servaPickleballGear, alt: 'Pickleball paddle and yellow balls on the court' },
+    { image: servaTableTennis, alt: 'Indoor table tennis room at SERVA' },
+    { image: servaPadelCourts, alt: 'Outdoor blue courts at SERVA' },
+    { image: servaReception, alt: 'SERVA reception desk and racket display' },
+    { image: servaLounge, alt: 'Club lounge with a view of the courts' },
   ],
   testimonials: [
     { quote: { en: 'The late hours are a game changer. I can actually play after work without rushing.', ar: 'المواعيد الليلية غيّرت اللعبة. أقدر ألعب بعد الدوام بدون استعجال.' }, name: 'Omar K.', role: 'Padel member', rating: 5 },

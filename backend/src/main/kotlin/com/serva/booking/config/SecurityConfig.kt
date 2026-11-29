@@ -27,9 +27,17 @@ class SecurityConfig(private val jwtService: JwtService) {
             .exceptionHandling { it.authenticationEntryPoint(HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED)) }
             .authorizeHttpRequests {
                 it.requestMatchers("/api/auth/register", "/api/auth/login").permitAll()
+                    .requestMatchers(org.springframework.http.HttpMethod.POST, "/api/contact-messages").permitAll()
                     .requestMatchers("/error", "/api/pricing").permitAll()
+                    // Public matchmaking: anyone can browse published matches
+                    .requestMatchers(org.springframework.http.HttpMethod.GET, "/api/matches", "/api/matches/{id}").permitAll()
+                    // Courts list is needed by the availability/booking page
+                    .requestMatchers(org.springframework.http.HttpMethod.GET, "/api/courts").permitAll()
                     .requestMatchers("/api/admin/**").hasRole("ADMIN")
-                    .anyRequest().authenticated()
+                    // Everything under /api needs a login...
+                    .requestMatchers("/api/**").authenticated()
+                    // ...everything else (index.html, assets, frontend routes) is public
+                    .anyRequest().permitAll()
             }
             .addFilterBefore(JwtAuthFilter(jwtService), UsernamePasswordAuthenticationFilter::class.java)
         return http.build()

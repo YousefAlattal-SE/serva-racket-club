@@ -1,0 +1,187 @@
+/*
+  SERVA design tokens: the one source for colour, type, space, radius, depth and motion.
+  Direction: "floodlit until 2 AM". Night is the default scene (people book after work and
+  play under lights), with the logo's court blue as the single brand colour and a warm
+  floodlight amber reserved for peak hours and live status. The light theme is the same
+  system in daylight: limestone ground, court-blue ink.
+
+  Everything else in the app reads these custom properties. Never hard-code a value that
+  lives here; add a token instead.
+*/
+
+/* ---------- Fonts (self-hosted latin; Arabic comes from IBM Plex Sans Arabic in index.html) ---------- */
+@font-face { font-family: 'Archivo'; font-style: normal; font-weight: 500 700; font-display: swap; src: url('../assets/fonts/archivo-latin.woff2') format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'Archivo'; font-style: normal; font-weight: 500 700; font-display: swap; src: url('../assets/fonts/archivo-latin-ext.woff2') format('woff2'); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: 'Albert Sans'; font-style: normal; font-weight: 400 600; font-display: swap; src: url('../assets/fonts/albert-sans-latin.woff2') format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'Albert Sans'; font-style: normal; font-weight: 400 600; font-display: swap; src: url('../assets/fonts/albert-sans-latin-ext.woff2') format('woff2'); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+
+:root {
+  /* ---------- Raw palette ---------- */
+  --night-950: #070f1b;
+  --night-900: #0b1626;
+  --night-850: #0f1d31;
+  --night-800: #14253d;
+  --night-700: #1c3150;
+  --night-600: #284266;
+  --court-700: #014a85;
+  --court-600: #015fa7;   /* the logo's blue */
+  --court-500: #1a74bd;
+  --court-400: #4c97d6;
+  --court-300: #86bbe8;
+  --court-100: #e2edf7;
+  --flood-500: #e9b048;   /* floodlight amber: peak hours, live status */
+  --flood-300: #f3cf86;
+  --flood-100: #fbf0d9;
+  --chalk-50: #f6f4ef;
+  --chalk-100: #efebe3;
+  --chalk-200: #e2ddd2;
+  --chalk-300: #cfc8ba;
+  --slate-600: #4f5a6a;
+  --slate-500: #687384;
+  --slate-400: #9aa5b6;
+  --slate-300: #b8c1ce;
+  --clay-500: #e0705a;
+  --clay-600: #b6412c;
+  --clay-100: #fbe6e1;
+  --grass-500: #4cbf8a;
+  --grass-600: #1f7a52;
+  --grass-100: #e0f3ea;
+  --white: #ffffff;
+
+  /* ---------- Semantic: night (default) ---------- */
+  color-scheme: dark;
+  --bg: var(--night-950);
+  --bg-raised: var(--night-900);
+  --surface: var(--night-850);
+  --surface-2: var(--night-800);
+  --surface-3: var(--night-700);
+  --text: var(--chalk-50);
+  --text-muted: var(--slate-300);
+  --text-dim: var(--slate-400);
+  --line: rgb(184 193 206 / 0.14);
+  --line-strong: rgb(184 193 206 / 0.28);
+  --brand: var(--court-600);
+  --brand-hover: var(--court-500);
+  --brand-press: var(--court-700);
+  --brand-ink: var(--court-300);        /* brand-coloured text on the ground */
+  --brand-tint: rgb(1 95 167 / 0.18);
+  --on-brand: var(--white);
+  --peak: var(--flood-500);
+  --peak-ink: var(--flood-300);
+  --peak-tint: rgb(233 176 72 / 0.14);
+  --danger: var(--clay-500);
+  --danger-tint: rgb(224 112 90 / 0.14);
+  --success: var(--grass-500);
+  --success-tint: rgb(76 191 138 / 0.14);
+  --scrim: rgb(7 15 27 / 0.72);
+  --photo-shade: linear-gradient(180deg, rgb(7 15 27 / 0.15) 0%, rgb(7 15 27 / 0.55) 55%, rgb(7 15 27 / 0.94) 100%);
+  --focus: var(--court-300);
+  --selection: rgb(76 151 214 / 0.4);
+
+  /* ---------- Type ---------- */
+  --font-display: 'Archivo', 'Albert Sans', system-ui, sans-serif;
+  --font-body: 'Albert Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-numeric: 'Archivo', 'Albert Sans', system-ui, sans-serif;   /* wordmark, prices, counts: stays Latin in Arabic too */
+  --text-xs: 0.8125rem;   /* 13 */
+  --text-sm: 0.875rem;    /* 14 */
+  --text-base: 1rem;      /* 16 */
+  --text-lg: 1.125rem;    /* 18 */
+  --text-xl: 1.375rem;    /* 22 */
+  --text-2xl: clamp(1.625rem, 1.2rem + 1.4vw, 2.125rem);
+  --text-3xl: clamp(2.125rem, 1.4rem + 2.6vw, 3.25rem);
+  --text-display: clamp(2.75rem, 1.2rem + 6vw, 6rem);
+  --leading-tight: 1.02;
+  --leading-snug: 1.2;
+  --leading-body: 1.6;
+  --tracking-display: -0.035em;
+  --tracking-heading: -0.02em;
+  --tracking-caps: 0.06em;
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-semibold: 600;
+  --weight-bold: 700;
+  --measure: 68ch;
+
+  /* ---------- Space (4px base) ---------- */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+  --space-8: 4rem;
+  --space-9: 6rem;
+  --space-10: 8rem;
+  --gutter: clamp(1.25rem, 0.6rem + 2.8vw, 3rem);
+  --section: clamp(4.5rem, 3rem + 6vw, 9rem);
+  --container: 80rem;
+  --container-narrow: 46rem;
+  --header-h: 4.25rem;
+  --tap: 2.75rem;          /* 44px minimum touch target */
+
+  /* ---------- Radius, lines, depth ---------- */
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 14px;
+  --radius-pill: 999px;
+  --hairline: 1px;
+  --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.24);
+  --shadow-md: 0 10px 24px -12px rgb(0 0 0 / 0.55);
+  --shadow-lg: 0 28px 56px -20px rgb(0 0 0 / 0.65);
+
+  /* ---------- Motion ---------- */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+  --dur-press: 140ms;
+  --dur-fast: 180ms;
+  --dur-base: 240ms;
+  --dur-slow: 320ms;
+  --dur-sheet: 420ms;
+
+  /* ---------- Layers ---------- */
+  --z-header: 30;
+  --z-actionbar: 35;
+  --z-sheet: 50;
+  --z-toast: 60;
+}
+
+/* ---------- Semantic: daylight ---------- */
+:root[data-theme='light'] {
+  color-scheme: light;
+  --bg: var(--chalk-50);
+  --bg-raised: var(--chalk-100);
+  --surface: var(--white);
+  --surface-2: var(--chalk-100);
+  --surface-3: var(--chalk-200);
+  --text: var(--night-900);
+  --text-muted: var(--slate-600);
+  --text-dim: var(--slate-500);
+  --line: rgb(15 29 49 / 0.12);
+  --line-strong: rgb(15 29 49 / 0.24);
+  --brand-ink: var(--court-600);
+  --brand-tint: var(--court-100);
+  --peak: #b87a10;
+  --peak-ink: #8a5a06;
+  --peak-tint: var(--flood-100);
+  --danger: var(--clay-600);
+  --danger-tint: var(--clay-100);
+  --success: var(--grass-600);
+  --success-tint: var(--grass-100);
+  --scrim: rgb(11 22 38 / 0.5);
+  --focus: var(--court-600);
+  --selection: rgb(1 95 167 / 0.2);
+  --shadow-sm: 0 1px 2px rgb(11 22 38 / 0.08);
+  --shadow-md: 0 10px 24px -12px rgb(11 22 38 / 0.22);
+  --shadow-lg: 0 28px 56px -20px rgb(11 22 38 / 0.3);
+}
+
+:root[dir='rtl'] {
+  --font-display: 'IBM Plex Sans Arabic', 'Archivo', system-ui, sans-serif;
+  --font-body: 'IBM Plex Sans Arabic', 'Albert Sans', system-ui, sans-serif;
+  --tracking-display: 0;
+  --tracking-heading: 0;
+  --tracking-caps: 0;
+  --leading-tight: 1.25;
+}

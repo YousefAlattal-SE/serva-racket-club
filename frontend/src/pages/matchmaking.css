@@ -1,0 +1,521 @@
+/* Matchmaking page styles — follows SERVA blue-and-white design */
+
+.mm-page {
+  min-height: 100vh;
+  background: var(--bg, var(--surface-2));
+  color: var(--ink, var(--text));
+  font-family: var(--font-body);
+}
+
+/* ─── Hero ─────────────────────────────────────────────────────────────────── */
+.mm-hero {
+  background: var(--surface);
+  border: var(--hairline) solid var(--line);
+  border-radius: var(--radius-lg);
+  color: var(--text);
+  padding: clamp(40px, 6vw, 80px) clamp(20px, 5vw, 60px);
+  position: relative;
+  overflow: hidden;
+}
+.mm-hero::after {
+  content: '';
+  position: absolute;
+  width: 480px;
+  height: 480px;
+  border-radius: 50%;
+  border: 1px solid rgba(255,255,255,.12);
+  right: -120px;
+  bottom: -200px;
+  box-shadow: 0 0 0 40px rgba(255,255,255,.025);
+  pointer-events: none;
+}
+.mm-hero-inner {
+  max-width: 1200px;
+  margin: 0 auto;
+  position: relative;
+  z-index: 1;
+}
+.mm-hero-eyebrow {
+  font-size: var(--text-xs);
+  font-weight: 600;
+  letter-spacing: .18em;
+  text-transform: uppercase;
+  color: #c5e2ff;
+  margin-bottom: 14px;
+}
+.mm-hero h1 {
+  font-size: clamp(32px, 5vw, 56px);
+  font-weight: 600;
+  letter-spacing: -.06em;
+  line-height: 1.05;
+  margin: 0 0 16px;
+}
+.mm-hero p {
+  max-width: 560px;
+  color: var(--brand-ink);
+  font-size: 14px;
+  line-height: 1.75;
+  margin: 0;
+}
+
+/* ─── Content shell ─────────────────────────────────────────────────────────── */
+.mm-content {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 36px clamp(16px, 3vw, 40px) 60px;
+}
+
+/* ─── Filters ───────────────────────────────────────────────────────────────── */
+.mm-filters {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  align-items: center;
+  margin-bottom: 28px;
+  padding: 16px 20px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  box-shadow: none;
+}
+.mm-filters label {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: var(--text-xs);
+  font-weight: 600;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: .08em;
+}
+.mm-filters select {
+  min-height: 38px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--surface-2);
+  color: var(--text);
+  padding: 0 12px;
+  font-size: var(--text-xs);
+  font-weight: 600;
+  cursor: pointer;
+  min-width: 130px;
+}
+.mm-filters select:focus { outline: none; border-color: var(--brand); }
+.mm-filter-reset {
+  margin-top: auto;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--surface);
+  color: var(--text-muted);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  padding: 0 14px;
+  min-height: 38px;
+  cursor: pointer;
+  transition: border-color .2s, color .2s;
+}
+.mm-filter-reset:hover { border-color: var(--brand); color: var(--brand-ink); }
+
+/* ─── Match grid ────────────────────────────────────────────────────────────── */
+.mm-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 18px;
+}
+
+/* ─── Match card ────────────────────────────────────────────────────────────── */
+.mm-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  box-shadow: none;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  transition: box-shadow .2s, transform .2s;
+}
+.mm-card:hover { box-shadow: none; transform: translateY(-2px); }
+
+.mm-card-header {
+  padding: 18px 20px 14px;
+  border-bottom: 1px solid var(--line);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.mm-sport-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: var(--text-xs);
+  font-weight: 600;
+  padding: 6px 12px;
+  border-radius: 4px;
+  background: var(--brand-tint);
+  color: var(--brand-ink);
+  border: 1px solid rgba(0,95,167,.15);
+}
+.mm-sport-badge.tennis   { background: #e4f3fb; color: #1484b7; border-color: rgba(20,132,183,.2); }
+.mm-sport-badge.pickleball { background: #eeecff; color: #6d66c7; border-color: rgba(109,102,199,.2); }
+
+.mm-status-badge {
+  font-size: var(--text-xs);
+  font-weight: 600;
+  padding: 4px 9px;
+  border-radius: 4px;
+  background: var(--success-tint);
+  color: var(--success);
+  border: 1px solid var(--success-tint);
+}
+.mm-status-badge.full    { background: var(--peak-tint); color: var(--peak-ink); border-color: var(--peak-tint); }
+.mm-status-badge.cancelled { background: var(--danger-tint); color: var(--danger); border-color: #f8d7d7; }
+
+.mm-card-body { padding: 16px 20px; flex: 1; }
+.mm-card-title {
+  font-size: 16px;
+  font-weight: 850;
+  letter-spacing: -.03em;
+  margin: 0 0 14px;
+  color: var(--text);
+  line-height: 1.2;
+}
+.mm-card-meta {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.mm-meta-item {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.mm-meta-label {
+  font-size: var(--text-xs);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: .1em;
+  color: var(--text-dim);
+}
+.mm-meta-value {
+  font-size: var(--text-xs);
+  font-weight: 500;
+  color: var(--text);
+}
+
+/* Capacity bar */
+.mm-capacity {
+  margin-bottom: 14px;
+}
+.mm-capacity-label {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: var(--text-xs);
+  color: var(--text-muted);
+  margin-bottom: 6px;
+}
+.mm-capacity-label strong { color: var(--text); }
+.mm-capacity-bar {
+  height: 6px;
+  border-radius: 4px;
+  background: var(--surface-2);
+  overflow: hidden;
+}
+.mm-capacity-fill {
+  height: 100%;
+  background: var(--brand);
+  border-radius: 4px;
+  transition: width .4s ease;
+}
+.mm-capacity-fill.full { background: #d97706; }
+
+.mm-skill-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: var(--text-xs);
+  font-weight: 600;
+  padding: 4px 9px;
+  border-radius: 4px;
+  border: 1px solid var(--line);
+  color: var(--text-muted);
+  background: var(--surface-2);
+  margin-bottom: 4px;
+}
+
+.mm-card-footer {
+  padding: 14px 20px 18px;
+  border-top: 1px solid var(--line);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.mm-price {
+  display: flex;
+  flex-direction: column;
+}
+.mm-price-value {
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: -.04em;
+  color: var(--brand-ink);
+}
+.mm-price-label {
+  font-size: var(--text-xs);
+  color: var(--text-dim);
+  font-weight: 500;
+}
+.mm-join-btn {
+  min-height: 40px;
+  padding: 0 18px;
+  background: var(--brand);
+  color: var(--on-brand);
+  border: none;
+  border-radius: 4px;
+  font-size: var(--text-xs);
+  font-weight: 850;
+  cursor: pointer;
+  transition: background .2s, transform .2s;
+  white-space: nowrap;
+}
+.mm-join-btn:hover:not(:disabled) { background: var(--brand-press); transform: translateY(-1px); }
+.mm-join-btn:disabled { opacity: .6; cursor: not-allowed; }
+.mm-join-btn.waitlist {
+  background: var(--surface);
+  color: var(--brand-ink);
+  border: 1px solid var(--brand);
+}
+.mm-join-btn.waitlist:hover:not(:disabled) { background: var(--brand-tint); }
+
+/* ─── State panels ──────────────────────────────────────────────────────────── */
+.mm-state {
+  min-height: 240px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  text-align: center;
+  color: var(--text-muted);
+  grid-column: 1 / -1;
+}
+.mm-state-icon {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 4px;
+  background: var(--brand-tint);
+  color: var(--brand-ink);
+}
+.mm-state strong { font-size: 14px; color: var(--text); }
+.mm-state p { font-size: var(--text-xs); margin: 0; }
+
+/* ─── Modal / confirmation ──────────────────────────────────────────────────── */
+.mm-modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(5,13,24,.52);
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+.mm-modal {
+  background: var(--surface);
+  border-radius: 4px;
+  width: min(520px, 100%);
+  max-height: 90vh;
+  overflow-y: auto;
+  box-shadow: none;
+  animation: mm-slide-up .25s ease;
+}
+@keyframes mm-slide-up {
+  from { opacity: 0; transform: translateY(20px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.mm-modal-header {
+  padding: 24px 24px 0;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+.mm-modal-header h2 {
+  font-size: 22px;
+  font-weight: 600;
+  letter-spacing: -.04em;
+  margin: 0;
+  color: var(--text);
+}
+.mm-modal-close {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--surface);
+  cursor: pointer;
+  color: var(--text-muted);
+  flex: 0 0 auto;
+}
+.mm-modal-close:hover { border-color: var(--brand); color: var(--brand-ink); }
+.mm-modal-body { padding: 20px 24px 24px; }
+
+.mm-confirm-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: var(--text-xs);
+}
+.mm-confirm-row:last-child { border-bottom: 0; }
+.mm-confirm-row span:first-child { color: var(--text-muted); font-weight: 600; }
+.mm-confirm-row span:last-child  { font-weight: 750; color: var(--text); }
+
+.mm-payment-notice {
+  margin: 18px 0 0;
+  padding: 14px 16px;
+  background: var(--brand-tint);
+  border: 1px solid rgba(0,95,167,.2);
+  border-radius: 4px;
+  font-size: var(--text-xs);
+  line-height: 1.7;
+  color: var(--text);
+}
+.mm-payment-notice strong { color: var(--brand-ink); display: block; margin-bottom: 3px; }
+
+.mm-modal-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 20px;
+}
+.mm-modal-actions button { flex: 1; min-height: 44px; border-radius: 4px; font-size: var(--text-xs); font-weight: 850; cursor: pointer; border: 1px solid transparent; transition: background .2s; }
+.mm-modal-actions .primary { background: var(--brand); color: var(--on-brand); }
+.mm-modal-actions .primary:hover:not(:disabled) { background: var(--brand-press); }
+.mm-modal-actions .secondary { background: var(--surface); color: var(--text); border-color: var(--line); }
+.mm-modal-actions .secondary:hover { border-color: var(--brand); color: var(--brand-ink); }
+.mm-modal-actions button:disabled { opacity: .6; cursor: not-allowed; }
+
+.mm-success-check {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: var(--success-tint);
+  color: var(--success);
+  margin: 0 auto 16px;
+}
+
+/* ─── My reservations page ──────────────────────────────────────────────────── */
+.mm-my-page {
+  max-width: 800px;
+  margin: 0 auto;
+  padding: 36px clamp(16px, 3vw, 40px) 60px;
+}
+.mm-my-page h1 {
+  font-size: clamp(26px, 4vw, 38px);
+  font-weight: 600;
+  letter-spacing: -.055em;
+  margin: 0 0 8px;
+  color: var(--text);
+}
+.mm-my-page > p { color: var(--text-muted); font-size: 13px; margin: 0 0 28px; }
+
+.mm-reservation-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  padding: 20px;
+  margin-bottom: 14px;
+  box-shadow: none;
+}
+.mm-reservation-card.cancelled { opacity: .7; }
+.mm-res-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+.mm-res-header h3 { font-size: 15px; font-weight: 850; margin: 0; color: var(--text); letter-spacing: -.03em; }
+.mm-res-badges { display: flex; gap: 6px; flex-wrap: wrap; }
+.mm-res-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.mm-res-item label { font-size: var(--text-xs); font-weight: 600; text-transform: uppercase; letter-spacing: .1em; color: var(--text-dim); display: block; margin-bottom: 3px; }
+.mm-res-item span  { font-size: var(--text-xs); font-weight: 500; color: var(--text); }
+.mm-res-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+.mm-cancel-btn {
+  border: 1px solid var(--danger);
+  background: var(--surface);
+  color: var(--danger);
+  border-radius: 4px;
+  padding: 0 14px;
+  min-height: 34px;
+  font-size: var(--text-xs);
+  font-weight: 850;
+  cursor: pointer;
+  transition: background .2s;
+}
+.mm-cancel-btn:hover:not(:disabled) { background: var(--danger-tint); }
+.mm-cancel-btn:disabled { opacity: .5; cursor: not-allowed; }
+
+/* ─── Waitlist status card ──────────────────────────────────────────────────── */
+.mm-waitlist-card {
+  background: var(--peak-tint);
+  border: 1px solid var(--peak-tint);
+  border-radius: 4px;
+  padding: 16px 18px;
+  margin-bottom: 14px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.mm-waitlist-card.offered { background: var(--success-tint); border-color: var(--success-tint); }
+.mm-waitlist-card-content { flex: 1; }
+.mm-waitlist-card h4 { margin: 0 0 4px; font-size: 13px; font-weight: 850; color: var(--text); }
+.mm-waitlist-card p  { margin: 0; font-size: var(--text-xs); color: var(--text-muted); }
+.mm-offer-countdown { font-size: 13px; font-weight: 600; color: var(--success); }
+.mm-offer-actions { display: flex; gap: 8px; margin-top: 12px; }
+.mm-offer-actions button { min-height: 34px; padding: 0 14px; border-radius: 4px; font-size: var(--text-xs); font-weight: 850; cursor: pointer; border: 1px solid transparent; }
+.mm-offer-actions .accept { background: var(--brand); color: var(--on-brand); }
+.mm-offer-actions .accept:hover { background: var(--brand-press); }
+.mm-offer-actions .decline { background: var(--surface); color: var(--danger); border-color: var(--danger); }
+.mm-offer-actions .decline:hover { background: var(--danger-tint); }
+
+/* ─── Dark theme support ────────────────────────────────────────────────────── */
+
+/* ─── Responsive ────────────────────────────────────────────────────────────── */
+@media (max-width: 640px) {
+  .mm-hero { padding: 32px 20px; }
+  .mm-hero h1 { font-size: 30px; }
+  .mm-grid { grid-template-columns: 1fr; }
+  .mm-card-meta { grid-template-columns: 1fr 1fr; }
+  .mm-res-grid { grid-template-columns: 1fr 1fr; }
+  .mm-filters { gap: 8px; }
+  .mm-filters label { font-size: var(--text-xs); }
+  .mm-filters select { min-width: 100px; font-size: var(--text-xs); }
+}
+
+/* Normalised: the hero is a quiet panel like the other member screens; no decorative circle */
+.mm-hero::after, .mm-hero::before { display: none; }
+.mm-hero p { color: var(--text-muted); }
+.mm-state-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-3); margin-top: var(--space-4); }

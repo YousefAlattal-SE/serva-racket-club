@@ -31,6 +31,7 @@ function Icon({ name, size = 18 }) {
     close: <path d="m6 6 12 12M18 6 6 18" />,
     clock: <><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></>,
     wallet: <><rect x="3" y="5" width="18" height="15" rx="2" /><path d="M3 9h18M16 15h2" /></>,
+    message: <><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5 9 9 0 0 1-4-.9L3 21l1.9-4.5A8.5 8.5 0 1 1 21 11.5Z" /><path d="M8 11h8M8 15h5" /></>,
   }
   return <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{shapes[name] || shapes.chart}</svg>
 }
@@ -92,9 +93,9 @@ export function AdminOverviewPage() {
   useEffect(() => {
     let live = true
     Promise.all([api.get('/admin/overview'), api.get('/admin/bookings')])
-      .then(([summary, rows]) => { if (live) { setOverview(summary.data); setBookings(rows.data); setError('') } })
-      .catch((err) => { if (live) setError(errorMessage(err)) })
-      .finally(() => { if (live) setLoading(false) })
+        .then(([summary, rows]) => { if (live) { setOverview(summary.data); setBookings(rows.data); setError('') } })
+        .catch((err) => { if (live) setError(errorMessage(err)) })
+        .finally(() => { if (live) setLoading(false) })
     return () => { live = false }
   }, [reload])
 
@@ -121,8 +122,8 @@ export function AdminOverviewPage() {
           <section className="admin-panel admin-recent-panel">
             <div className="admin-panel-heading"><div><span className="admin-panel-kicker">{ar ? 'النشاط' : 'ACTIVITY'}</span><h2>{t.recent}</h2></div><Link to="/admin/bookings" className="admin-inline-link">{t.viewAll}<Icon name="arrow" size={15} /></Link></div>
             <div className="admin-table-scroll"><table className="admin-table"><thead><tr><th>{t.member}</th><th>{t.court}</th><th>{t.session}</th><th>{t.amount}</th><th>{t.status}</th></tr></thead><tbody>
-              {bookings.slice(0, 6).map((booking) => <tr key={booking.id}><td><strong>{booking.customerName}</strong><small>{booking.email}</small></td><td><strong>{booking.courtName}</strong><small>{sportLabel(booking.sport, t)}</small></td><td>{dateTime(booking.startsAt, locale)}</td><td className="admin-money-cell">{money(booking.totalPrice, locale)}<small>{booking.paid ? t.paidStatus : t.unpaidStatus}</small></td><td><Badge tone={statusTone(booking.status)}>{statusLabel(booking.status, t)}</Badge></td></tr>)}
-              {!bookings.length && <tr><td colSpan="5" className="admin-table-empty">{t.noData}</td></tr>}
+            {bookings.slice(0, 6).map((booking) => <tr key={booking.id}><td><strong>{booking.customerName}</strong><small>{booking.email}</small></td><td><strong>{booking.courtName}</strong><small>{sportLabel(booking.sport, t)}</small></td><td>{dateTime(booking.startsAt, locale)}</td><td className="admin-money-cell">{money(booking.totalPrice, locale)}<small>{booking.paid ? t.paidStatus : t.unpaidStatus}</small></td><td><Badge tone={statusTone(booking.status)}>{statusLabel(booking.status, t)}</Badge></td></tr>)}
+            {!bookings.length && <tr><td colSpan="5" className="admin-table-empty">{t.noData}</td></tr>}
             </tbody></table></div>
           </section>
           <section className="admin-panel admin-quick-panel">
@@ -132,6 +133,7 @@ export function AdminOverviewPage() {
               <Link to="/admin/courts"><i className="tone-cyan"><Icon name="court" /></i><span><strong>{t.manageCourts}</strong><small>{t.courtOps}</small></span><Icon name="arrow" size={17} /></Link>
               <Link to="/admin/pricing"><i className="tone-violet"><Icon name="coin" /></i><span><strong>{t.managePricing}</strong><small>{t.pricingOps}</small></span><Icon name="arrow" size={17} /></Link>
               <Link to="/admin/customers"><i className="tone-green"><Icon name="users" /></i><span><strong>{t.manageCustomers}</strong><small>{t.memberOps}</small></span><Icon name="arrow" size={17} /></Link>
+              <Link to="/admin/messages"><i className="tone-violet"><Icon name="message" /></i><span><strong>{ar ? 'رسائل التواصل' : 'Contact messages'}</strong><small>{ar ? 'ملاحظات ورسائل الأعضاء والزوار' : 'Notes sent through the contact form'}</small></span><Icon name="arrow" size={17} /></Link>
             </div>
             <div className="admin-hours-callout"><span>{t.hoursLabel}</span><strong>{t.hoursValue}</strong><small><i />{t.dataNote}</small></div>
           </section>
@@ -196,16 +198,16 @@ export function AdminBookingsPage() {
       <div className="admin-filter-row">{filters.map((item) => <button key={item.key} className={filter === item.key ? 'active' : ''} onClick={() => setFilter(item.key)}>{item.label}</button>)}</div>
       <StatePanel loading={loading} error={error} retry={refresh} empty={filtered.length === 0 ? t.noBookings : null}>
         <div className="admin-table-scroll"><table className="admin-table admin-bookings-table"><thead><tr><th>{t.booking}</th><th>{t.member}</th><th>{t.court}</th><th>{t.session}</th><th>{t.amount}</th><th>{t.status}</th><th>{t.payment}</th><th>{t.actions}</th></tr></thead><tbody>
-          {filtered.map((booking) => <tr key={booking.id}>
-            <td><span className="admin-id">#{booking.id}</span><small>{dateOnly(booking.createdAt, locale)}</small></td>
-            <td><strong>{booking.customerName}</strong><small>{booking.email}</small>{booking.phone && <small>{booking.phone}</small>}</td>
-            <td><strong>{booking.courtName}</strong><small>{sportLabel(booking.sport, t)}</small></td>
-            <td><strong>{dateTime(booking.startsAt, locale)}</strong><small>{booking.hours} {ar ? 'ساعة' : booking.hours === 1 ? 'hour' : 'hours'}</small></td>
-            <td className="admin-money-cell"><strong>{money(booking.totalPrice, locale)}</strong></td>
-            <td><Badge tone={statusTone(booking.status)}>{statusLabel(booking.status, t)}</Badge></td>
-            <td><Badge tone={booking.paid ? 'success' : 'warning'}>{booking.paid ? t.paid : t.unpaidFilter}</Badge><button className="admin-table-action link" disabled={busyId === booking.id} onClick={() => togglePayment(booking)}>{booking.paid ? t.undoPaid : t.markPaid}</button></td>
-            <td><div className="admin-row-actions"><select aria-label={`${t.status} ${booking.id}`} value={booking.status} disabled={busyId === booking.id} onChange={(e) => updateStatus(booking, e.target.value)}><option value="confirmed">{t.confirmed}</option><option value="cancelled">{t.cancelled}</option><option value="no_show">{t.noShow}</option></select>{busyId === booking.id && <span className="admin-mini-spinner" />}</div></td>
-          </tr>)}
+        {filtered.map((booking) => <tr key={booking.id}>
+          <td><span className="admin-id">#{booking.id}</span><small>{dateOnly(booking.createdAt, locale)}</small></td>
+          <td><strong>{booking.customerName}</strong><small>{booking.email}</small>{booking.phone && <small>{booking.phone}</small>}</td>
+          <td><strong>{booking.courtName}</strong><small>{sportLabel(booking.sport, t)}</small></td>
+          <td><strong>{dateTime(booking.startsAt, locale)}</strong><small>{booking.hours} {ar ? 'ساعة' : booking.hours === 1 ? 'hour' : 'hours'}</small></td>
+          <td className="admin-money-cell"><strong>{money(booking.totalPrice, locale)}</strong></td>
+          <td><Badge tone={statusTone(booking.status)}>{statusLabel(booking.status, t)}</Badge></td>
+          <td><Badge tone={booking.paid ? 'success' : 'warning'}>{booking.paid ? t.paid : t.unpaidFilter}</Badge><button className="admin-table-action link" disabled={busyId === booking.id} onClick={() => togglePayment(booking)}>{booking.paid ? t.undoPaid : t.markPaid}</button></td>
+          <td><div className="admin-row-actions"><select aria-label={`${t.status} ${booking.id}`} value={booking.status} disabled={busyId === booking.id} onChange={(e) => updateStatus(booking, e.target.value)}><option value="confirmed">{t.confirmed}</option><option value="cancelled">{t.cancelled}</option><option value="no_show">{t.noShow}</option></select>{busyId === booking.id && <span className="admin-mini-spinner" />}</div></td>
+        </tr>)}
         </tbody></table></div>
       </StatePanel>
     </section>
@@ -312,8 +314,88 @@ export function AdminCustomersPage() {
       <div className="admin-toolbar"><div className="admin-search"><Icon name="search" size={17} /><input value={search} onChange={(e) => setSearch(e.target.value)} placeholder={t.searchCustomers} aria-label={t.searchCustomers} /></div><button className="admin-button secondary" onClick={refresh}><Icon name="refresh" size={15} />{t.refresh}</button></div>
       <StatePanel loading={loading} error={error} retry={refresh} empty={filtered.length === 0 ? t.noCustomers : null}>
         <div className="admin-table-scroll"><table className="admin-table"><thead><tr><th>{t.name}</th><th>{t.contact}</th><th>{t.bookings}</th><th>{t.bookingValue}</th><th>{t.joined}</th><th>{t.account}</th></tr></thead><tbody>
-          {filtered.map((customer) => <tr key={customer.id}><td><div className="admin-customer-cell"><span>{customer.fullName.trim().slice(0, 1).toUpperCase()}</span><strong>{customer.fullName}</strong></div><small className="admin-id">#{customer.id}</small></td><td><strong>{customer.email}</strong><small>{customer.phone || t.emptyValue}</small></td><td><strong>{customer.bookingCount}</strong><small>{ar ? 'حجوزات غير ملغاة' : 'non-cancelled bookings'}</small></td><td className="admin-money-cell"><strong>{money(customer.bookingValue, locale)}</strong></td><td>{dateOnly(customer.createdAt, locale)}</td><td><Badge tone={customer.active ? 'success' : 'danger'}>{customer.active ? t.active : t.inactive}</Badge></td></tr>)}
+        {filtered.map((customer) => <tr key={customer.id}><td><div className="admin-customer-cell"><span>{customer.fullName.trim().slice(0, 1).toUpperCase()}</span><strong>{customer.fullName}</strong></div><small className="admin-id">#{customer.id}</small></td><td><strong>{customer.email}</strong><small>{customer.phone || t.emptyValue}</small></td><td><strong>{customer.bookingCount}</strong><small>{ar ? 'حجوزات غير ملغاة' : 'non-cancelled bookings'}</small></td><td className="admin-money-cell"><strong>{money(customer.bookingValue, locale)}</strong></td><td>{dateOnly(customer.createdAt, locale)}</td><td><Badge tone={customer.active ? 'success' : 'danger'}>{customer.active ? t.active : t.inactive}</Badge></td></tr>)}
         </tbody></table></div>
+      </StatePanel>
+    </section>
+  </>
+}
+
+
+export function AdminContactMessagesPage() {
+  const { locale, ar } = useCopy()
+  const [messages, setMessages] = useState([])
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState('')
+  const [search, setSearch] = useState('')
+  const [filter, setFilter] = useState('all')
+  const [busyId, setBusyId] = useState(null)
+  const [notice, setNotice] = useState(null)
+  const [reload, setReload] = useState(0)
+  const refresh = () => { setLoading(true); setReload((value) => value + 1) }
+
+  useEffect(() => {
+    let live = true
+    api.get('/admin/contact-messages')
+        .then(({ data }) => { if (live) { setMessages(data); setError('') } })
+        .catch((err) => { if (live) setError(errorMessage(err)) })
+        .finally(() => { if (live) setLoading(false) })
+    return () => { live = false }
+  }, [reload])
+
+  const labels = ar
+      ? { title: 'رسائل التواصل', subtitle: 'اقرأ الملاحظات والاستفسارات المرسلة من نموذج التواصل في الموقع.', eyebrow: 'مساحة الإدارة / 06', search: 'ابحث بالاسم أو الهاتف أو نص الرسالة…', all: 'الكل', new: 'جديدة', read: 'مقروءة', replied: 'تم الرد', archived: 'مؤرشفة', noMessages: 'لا توجد رسائل تطابق البحث.', name: 'الاسم', phone: 'الهاتف', sport: 'الرياضة', preferred: 'الوقت المفضل', message: 'الرسالة', received: 'تاريخ الإرسال', status: 'الحالة', markRead: 'تحديد كمقروءة', markReplied: 'تم الرد', archive: 'أرشفة', updateError: 'تعذر تحديث حالة الرسالة.', updated: 'تم تحديث حالة الرسالة.', count: 'رسائل' }
+      : { title: 'Contact messages', subtitle: 'Read notes and enquiries sent through the website contact form.', eyebrow: 'ADMIN WORKSPACE / 06', search: 'Search name, phone, or message…', all: 'All', new: 'New', read: 'Read', replied: 'Replied', archived: 'Archived', noMessages: 'No messages match your search.', name: 'Name', phone: 'Phone', sport: 'Sport', preferred: 'Preferred time', message: 'Message', received: 'Received', status: 'Status', markRead: 'Mark as read', markReplied: 'Mark replied', archive: 'Archive', updateError: 'Could not update the message status.', updated: 'Message status updated.', count: 'messages' }
+
+  const filtered = useMemo(() => messages.filter((message) => {
+    const matchesSearch = [message.name, message.phone, message.sport, message.preferredTime, message.message]
+        .some((value) => String(value || '').toLowerCase().includes(search.trim().toLowerCase()))
+    return matchesSearch && (filter === 'all' || message.status === filter)
+  }), [messages, search, filter])
+
+  async function updateStatus(message, status) {
+    setBusyId(message.id)
+    setNotice(null)
+    try {
+      const { data } = await api.patch(`/admin/contact-messages/${message.id}`, { status })
+      setMessages((current) => current.map((row) => row.id === message.id ? data : row))
+      setNotice({ type: 'success', text: labels.updated })
+    } catch (err) {
+      setNotice({ type: 'error', text: errorMessage(err) || labels.updateError })
+    } finally {
+      setBusyId(null)
+    }
+  }
+
+  const statusLabel = (status) => labels[status] || status
+  const statusTone = (status) => status === 'new' ? 'warning' : status === 'replied' ? 'success' : status === 'archived' ? 'danger' : 'neutral'
+
+  return <>
+    <PageHeading eyebrow={labels.eyebrow} title={labels.title} description={labels.subtitle} action={<span className="admin-count-chip">{filtered.length} {labels.count}</span>} />
+    <Notice type={notice?.type} onClose={() => setNotice(null)}>{notice?.text}</Notice>
+    <section className="admin-panel admin-list-panel admin-contact-messages-panel">
+      <div className="admin-toolbar">
+        <div className="admin-search"><Icon name="search" size={17} /><input value={search} onChange={(event) => setSearch(event.target.value)} placeholder={labels.search} aria-label={labels.search} /></div>
+        <button className="admin-button secondary" onClick={refresh}><Icon name="refresh" size={15} />{ar ? 'تحديث' : 'Refresh'}</button>
+      </div>
+      <div className="admin-filter-row">{['all', 'new', 'read', 'replied', 'archived'].map((status) => <button type="button" key={status} className={filter === status ? 'active' : ''} onClick={() => setFilter(status)}>{statusLabel(status)}</button>)}</div>
+      <StatePanel loading={loading} error={error} retry={refresh} empty={filtered.length === 0 ? labels.noMessages : null}>
+        <div className="admin-contact-message-list">
+          {filtered.map((message) => <article key={message.id} className={`admin-contact-message-card ${message.status === 'new' ? 'is-new' : ''}`}>
+            <div className="admin-contact-message-heading">
+              <div><span className="admin-contact-message-avatar">{String(message.name || '?').trim().slice(0, 1).toUpperCase()}</span><div><strong>{message.name}</strong><small>{message.phone || '—'} · {dateTime(message.createdAt, locale)}</small></div></div>
+              <Badge tone={statusTone(message.status)}>{statusLabel(message.status)}</Badge>
+            </div>
+            <div className="admin-contact-message-meta"><span><b>{labels.sport}:</b> {sportLabel(message.sport, { sport_padel: ar ? 'بادل' : 'Padel', sport_tennis: ar ? 'تنس' : 'Tennis', sport_pickleball: ar ? 'بيكلبول' : 'Pickleball' })}</span><span><b>{labels.preferred}:</b> {message.preferredTime || '—'}</span></div>
+            <p className="admin-contact-message-body">{message.message}</p>
+            <div className="admin-contact-message-actions">
+              <a className="admin-button secondary" href={`tel:${message.phone.replace(/[^+\d]/g, '')}`}>{ar ? 'اتصال' : 'Call member'}</a>
+              <button className="admin-button secondary" disabled={busyId === message.id || message.status === 'read'} onClick={() => updateStatus(message, 'read')}>{busyId === message.id ? '…' : labels.markRead}</button>
+              <button className="admin-button primary" disabled={busyId === message.id || message.status === 'replied'} onClick={() => updateStatus(message, 'replied')}>{busyId === message.id ? '…' : labels.markReplied}</button>
+              <button className="admin-button danger" disabled={busyId === message.id || message.status === 'archived'} onClick={() => updateStatus(message, 'archived')}>{labels.archive}</button>
+            </div>
+          </article>)}
+        </div>
       </StatePanel>
     </section>
   </>

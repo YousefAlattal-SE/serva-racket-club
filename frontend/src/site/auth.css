@@ -1,0 +1,25 @@
+/* Log in / Create account frame. Tokens only. */
+.auth-shell { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); min-height: 100svh; }
+.auth-shell__photo { position: relative; margin: 0; overflow: hidden; background: var(--night-950); }
+.auth-shell__photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 30% 60%; }
+.auth-shell__photo::after { content: ''; position: absolute; inset: 0; background: var(--photo-shade); }
+.auth-shell__caption { position: absolute; inset-inline: var(--space-7); bottom: var(--space-7); z-index: 1; max-width: 22ch; font-family: var(--font-display); font-size: var(--text-2xl); font-weight: var(--weight-semibold); line-height: 1.2; color: var(--chalk-50); }
+.auth-shell__side { display: flex; flex-direction: column; gap: var(--space-6); padding: var(--space-4) var(--gutter) var(--space-6); }
+.auth-shell__top { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); }
+.auth-shell__prefs { display: flex; gap: var(--space-1); }
+.auth-shell__main { display: grid; align-content: center; flex: 1; width: 100%; max-width: 26rem; margin-inline: auto; }
+.auth-shell__back { display: inline-flex; align-items: center; gap: var(--space-2); align-self: center; font-size: var(--text-sm); }
+.auth-shell__back-icon { width: 1rem; height: 1rem; transform: scaleX(-1); }
+[dir='rtl'] .auth-shell__back-icon { transform: none; }
+@media (max-width: 900px) {
+  .auth-shell { grid-template-columns: 1fr; }
+  .auth-shell__photo { display: none; }
+}
+
+/* The form itself */
+.auth-form { display: grid; gap: var(--space-5); }
+.auth-form__head { display: grid; gap: var(--space-2); }
+.auth-form__fields { display: grid; gap: var(--space-4); }
+.auth-form input[type='email'], .auth-form input[type='password'], .auth-form input[type='tel'] { direction: ltr; text-align: start; }
+[dir='rtl'] .auth-form input[type='email'], [dir='rtl'] .auth-form input[type='password'], [dir='rtl'] .auth-form input[type='tel'] { text-align: end; }
+.auth-form__switch { color: var(--text-muted); font-size: var(--text-sm); }

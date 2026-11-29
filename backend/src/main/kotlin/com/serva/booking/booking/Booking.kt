@@ -74,4 +74,24 @@ interface BookingRepository : JpaRepository<Booking, Long> {
         @Param("end") end: Instant,
         @Param("excluded") excluded: BookingStatus,
     ): Long
+
+    /**
+     * Count published matches that overlap [start, end) on this court.
+     * Used by BookingService to prevent regular bookings from clashing with matches.
+     */
+    @Query(
+        """
+        select count(m) from com.serva.booking.matchmaking.Match m
+        where m.courtId = :courtId
+          and m.status = :status
+          and m.startsAt < :end
+          and m.endsAt > :start
+        """
+    )
+    fun countOverlappingMatches(
+        @Param("courtId") courtId: Long,
+        @Param("start") start: Instant,
+        @Param("end") end: Instant,
+        @Param("status") status: com.serva.booking.matchmaking.MatchStatus,
+    ): Long
 }

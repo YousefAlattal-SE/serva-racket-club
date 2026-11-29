@@ -2,28 +2,34 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#080a0b" />
-    <meta name="description" content="Serva Racket Club — premium padel, tennis and pickleball in Amman, Jordan. Open daily until 2 AM." />
-    <meta property="og:title" content="SERVA Racket Club — Amman" />
-    <meta property="og:description" content="Premium racket sports in Amman. 4 padel courts, 2 tennis courts, 1 pickleball court. Open until 2 AM." />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#070f1b" />
+    <title>SERVA Racket Club: padel, tennis and pickleball courts in Amman</title>
+    <meta name="description" content="Seven floodlit courts in Dahyet Al-Nakheel, open every day from 8 AM to 2 AM. Book padel, tennis or pickleball by the hour." />
     <meta property="og:type" content="website" />
+    <meta property="og:title" content="SERVA Racket Club: padel, tennis and pickleball courts in Amman" />
+    <meta property="og:description" content="Four padel courts, two tennis courts and a pickleball court, floodlit until 2 AM." />
     <meta property="og:url" content="https://servaclub.com" />
+    <meta property="og:image" content="/share.jpg" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="canonical" href="https://servaclub.com/" />
     <link rel="icon" type="image/png" href="/serva-logo-mark.png">
-    <title>SERVA Racket Club — Amman</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap">
     <!--
-      Inline theme initialiser: runs synchronously before React mounts so
-      the page is never briefly rendered in the wrong colour scheme.
-      Reads 'serva-theme-v2' from localStorage (same key the app uses).
+      Runs before React mounts so the first paint is already in the visitor's scheme and
+      language (same keys as src/site/preferences.js). Night is the default scheme.
     -->
     <script>
       (function () {
         try {
-          var t = localStorage.getItem('serva-theme-v2') || 'light';
-          document.documentElement.dataset.theme = t;
-          // Adjust theme-color meta for browser chrome
+          var h = document.documentElement;
+          var t = localStorage.getItem('serva-theme-v2') === 'light' ? 'light' : 'dark';
+          var l = localStorage.getItem('serva-locale') === 'ar' ? 'ar' : 'en';
+          h.dataset.theme = t; h.lang = l; h.dir = l === 'ar' ? 'rtl' : 'ltr';
           var mc = document.querySelector('meta[name="theme-color"]');
-          if (mc) mc.content = t === 'dark' ? '#0d1424' : '#f4f8fc';
+          if (mc) mc.content = t === 'dark' ? '#070f1b' : '#f6f4ef';
         } catch (e) {}
       })();
     </script>
